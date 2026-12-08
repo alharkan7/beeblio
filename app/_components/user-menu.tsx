@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ProjectSettingsDialog } from "@/app/[projectId]/_components/project-settings-dialog";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { AppSettingsDialog } from "./app-settings-dialog";
 import { getSetupStatus } from "../settings-actions";
 import { getOnboarding } from "../onboarding-actions";
@@ -44,6 +45,7 @@ export function UserMenu({
   resolvedDefaultFile?: string;
   hasProjects?: boolean;
 }) {
+  const isMobile = useIsMobile();
   const { setTheme, theme } = useTheme();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [appSettingsOpen, setAppSettingsOpen] = useState(false);
@@ -112,8 +114,8 @@ export function UserMenu({
           {missingSetup.length ? <span className="absolute right-1 top-1 size-2 rounded-full bg-amber-500 ring-2 ring-background" aria-hidden="true" /> : null}
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          side="right"
-          align="end"
+          side={isMobile && projectId ? "top" : "right"}
+          align={isMobile && projectId ? "start" : "end"}
           sideOffset={10}
           collisionPadding={12}
           className="w-56 animate-in slide-in-from-top-2"

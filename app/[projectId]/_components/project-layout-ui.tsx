@@ -16,6 +16,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import {
+  Check,
   ClipboardList,
   Code2,
   ChevronDown,
@@ -26,6 +27,7 @@ import {
   FolderOpen,
   Info,
   Loader2,
+  PanelLeft,
   PenTool,
   Plus,
   Search,
@@ -39,7 +41,6 @@ import { Brand } from "@/app/_components/brand";
 import { ConversationLoading } from "@/app/_components/conversation-loading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -52,8 +53,16 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   isUntitledDraftPath,
@@ -176,6 +185,11 @@ const customFileTypes = [
   { extension: "sql", label: "SQL (.sql)", content: "" },
 ] as const;
 
+const customFileExtensionOptions = customFileTypes.map((type) => ({
+  value: `.${type.extension}`,
+  label: type.label,
+}));
+
 type CustomFileExtension = (typeof customFileTypes)[number]["extension"];
 
 // Sidebar resize bounds (px). Dragging the navigation divider narrower with
@@ -252,6 +266,8 @@ export function ProjectLayoutUI({
   const [conversationHistoryOpen, setConversationHistoryOpen] = useState(false);
   const [conversationQuery, setConversationQuery] = useState("");
   const [navigationOpen, setNavigationOpen] = useState(true);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobileFilesMenuOpen, setMobileFilesMenuOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(landedOnConversation);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
@@ -291,6 +307,7 @@ export function ProjectLayoutUI({
   const [closeTabAttempt, setCloseTabAttempt] = useState<string>();
   const attentionTimerRef = useRef<number>(undefined);
   const fileTabsRef = useRef<HTMLDivElement>(null);
+  const mobileActivityNavRef = useRef<HTMLElement>(null);
   const agentSheetDragRef = useRef<{ startHeight: number; startY: number } | null>(null);
   const editorAreaRef = useRef<HTMLDivElement>(null);
   const editorRegistrationRef = useRef<WorkspaceEditorRegistration | undefined>(undefined);
@@ -408,12 +425,25 @@ export function ProjectLayoutUI({
 
   useEffect(() => {
     if (isMobile) {
-      setNavigationOpen(false);
       setAgentOpen(landedOnConversation);
       setReviewOpen(false);
       setMobileAgentHeight(Math.round(window.innerHeight * 0.72));
+    } else {
+      setMobileNavOpen(false);
+      setMobileFilesMenuOpen(false);
     }
   }, [isMobile, landedOnConversation]);
+
+  useEffect(() => {
+    if (!isMobile || !mobileNavOpen) return;
+    const frame = requestAnimationFrame(() => {
+      const activePill = mobileActivityNavRef.current?.querySelector<HTMLButtonElement>(
+        `[data-activity="${activity}"]`,
+      );
+      activePill?.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isMobile, mobileNavOpen, activity]);
 
   useEffect(() => {
     setRailExpanded(window.localStorage.getItem("beeblio:workspace-rail-expanded") === "true");
@@ -531,7 +561,7 @@ export function ProjectLayoutUI({
     const openChatForContext = () => {
       setAgentOpen(true);
       setReviewOpen(false);
-      if (isMobile) setNavigationOpen(false);
+      if (isMobile) setMobileNavOpen(false);
       window.dispatchEvent(new CustomEvent(AGENT_PANEL_OPENED_EVENT));
     };
     window.addEventListener(ADD_FILE_TO_CHAT_EVENT, openChatForContext);
@@ -565,12 +595,13 @@ export function ProjectLayoutUI({
       if (!detail?.query) return;
       rememberRailActivity(projectId, "literature");
       setActivity("literature");
-      setNavigationOpen(true);
+      if (isMobile) setMobileNavOpen(true);
+      else setNavigationOpen(true);
       setLiteratureSearchRequest({ query: detail.query });
     };
     window.addEventListener(OPEN_LITERATURE_SEARCH_EVENT, openLiteratureSearch);
     return () => window.removeEventListener(OPEN_LITERATURE_SEARCH_EVENT, openLiteratureSearch);
-  }, [projectId]);
+  }, [isMobile, projectId]);
 
   // Folder mention chips in the chat reveal the folder in the File Explorer
   // rather than opening an editor tab. Like the literature handoff above, the
@@ -582,12 +613,13 @@ export function ProjectLayoutUI({
       if (!detail?.path) return;
       rememberRailActivity(projectId, "files");
       setActivity("files");
-      setNavigationOpen(true);
+      if (isMobile) setMobileNavOpen(true);
+      else setNavigationOpen(true);
       setFolderRevealRequest({ path: detail.path });
     };
     window.addEventListener(OPEN_WORKSPACE_FOLDER_EVENT, revealWorkspaceFolder);
     return () => window.removeEventListener(OPEN_WORKSPACE_FOLDER_EVENT, revealWorkspaceFolder);
-  }, [projectId]);
+  }, [isMobile, projectId]);
 
   useEffect(() => {
     const filePath = new URLSearchParams(window.location.search).get("file") || undefined;
@@ -738,7 +770,7 @@ export function ProjectLayoutUI({
     setOpenFiles((current) => [...current, file]);
     setActiveFilePath(file.path);
     setFileInUrl(undefined);
-    if (isMobile) setNavigationOpen(false);
+    if (isMobile) setMobileNavOpen(false);
   };
 
   const closeSaveAsDialog = (saved: boolean) => {
@@ -807,7 +839,11 @@ export function ProjectLayoutUI({
     }
   };
 
-  const openFile = (file: FileEntry, pinned = true) => {
+  const openFile = (
+    file: FileEntry,
+    pinned = true,
+    options?: { keepMobileNavOpen?: boolean },
+  ) => {
     const alreadyOpen = openFilesRef.current.some((item) => item.path === file.path);
     if (alreadyOpen) {
       if (pinned && previewFilePathRef.current === file.path) {
@@ -816,7 +852,7 @@ export function ProjectLayoutUI({
       }
       setActiveFilePath(file.path);
       setFileInUrl(file.path);
-      if (isMobile) setNavigationOpen(false);
+      if (isMobile && !options?.keepMobileNavOpen) setMobileNavOpen(false);
       return;
     }
 
@@ -833,7 +869,7 @@ export function ProjectLayoutUI({
     }
     setActiveFilePath(file.path);
     setFileInUrl(file.path);
-    if (isMobile) setNavigationOpen(false);
+    if (isMobile && !options?.keepMobileNavOpen) setMobileNavOpen(false);
   };
 
   const previewFile = (file: FileEntry, pinned = false) => openFile(file, pinned);
@@ -916,6 +952,7 @@ export function ProjectLayoutUI({
     // The mounted registration covers the active tab; the draft store also
     // covers background tabs, whose unsaved work outlives their editor.
     if (unsavedFile?.path === filePath || readTextDraft(projectId, filePath) !== undefined) {
+      setMobileFilesMenuOpen(false);
       setCloseTabAttempt(filePath);
       return;
     }
@@ -1104,21 +1141,21 @@ export function ProjectLayoutUI({
 
   // Panels that intentionally re-open a centerpiece file (e.g. the Literature
   // panel's Library tab activating references.bib) cue the existing tab.
-  const openFileWithCue = (file: FileEntry, pinned?: boolean) => {
+  const openFileWithCue = (
+    file: FileEntry,
+    pinned?: boolean,
+    options?: { keepMobileNavOpen?: boolean },
+  ) => {
     const alreadyOpen = openFiles.some((open) => open.path === file.path);
-    openFile(file, pinned);
+    openFile(file, pinned, options);
     if (alreadyOpen) cueFileTab(file.path);
   };
 
   const selectActivity = (next: Activity) => {
     if (isMobile) {
-      if (activity === next && navigationOpen) {
-        setNavigationOpen(false);
-        return;
-      }
       rememberRailActivity(projectId, next);
       setActivity(next);
-      setNavigationOpen(true);
+      setMobileNavOpen(true);
       return;
     }
 
@@ -1150,20 +1187,20 @@ export function ProjectLayoutUI({
     if (pathname !== destination) {
       setPendingConversationPath(destination);
     }
-    if (isMobile) setNavigationOpen(false);
+    if (isMobile) setMobileNavOpen(false);
   };
 
   const openAgentPanel = () => {
     setAgentOpen(true);
     setReviewOpen(false);
-    if (isMobile) setNavigationOpen(false);
+    if (isMobile) setMobileNavOpen(false);
     window.dispatchEvent(new CustomEvent(AGENT_PANEL_OPENED_EVENT));
   };
 
   const openReviewPanel = () => {
     setReviewOpen(true);
     setAgentOpen(false);
-    if (isMobile) setNavigationOpen(false);
+    if (isMobile) setMobileNavOpen(false);
   };
 
   const resizeMobileAgent = (height: number) => {
@@ -1203,214 +1240,425 @@ export function ProjectLayoutUI({
     router.replace(newConversationHref);
   };
 
+  const renderNewFileMenuItems = () => (
+    <>
+      <DropdownMenuItem onSelect={() => createUntitledDraft("markdown")}>
+        <FileText />Document
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => createUntitledDraft("excalidraw")}>
+        <PenTool />Drawing
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => setNewArtifactKind("form")}>
+        <ClipboardList />Survey Form
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => setNewArtifactKind("matrix")}>
+        <Table2 />Literature Matrix
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => setNewCustomOpen(true)}>
+        <Code2 />Custom
+      </DropdownMenuItem>
+    </>
+  );
+
   return (
     <MatrixTargetsProvider projectId={projectId} initialFiles={initialAllFiles}>
     <WorkspaceContext.Provider value={workspaceContext}>
       <div className="relative flex h-screen w-full overflow-hidden bg-background text-foreground supports-[height:100dvh]:h-dvh">
-        <aside
-          data-expanded={!isMobile && railExpanded}
-          className={cn(
-            "workspace-rail z-50 flex shrink-0 flex-col border-r bg-sidebar pt-2",
-            resizingPanel === "nav" ? "transition-none" : "transition-[width] duration-200",
-            isMobile || !railExpanded ? "w-12 items-center" : "w-44 items-stretch",
-            isMobile
-              ? "pb-[max(2.5rem,calc(0.5rem+env(safe-area-inset-bottom)))]"
-              : "pb-2",
-          )}
-          style={!isMobile && railExpanded ? { width: railWidth } : undefined}
-        >
-          <Brand
-            href="/workspace"
-            compact={isMobile || !railExpanded}
-            className={cn("mb-3 h-9", isMobile || !railExpanded ? "" : "px-2")}
-          />
-          <nav className="flex w-full min-h-0 flex-1 flex-col gap-1 overflow-hidden px-1.5" aria-label="Workspace navigation">
-            {activities.map(({ id, label, icon: Icon }) => {
-              const active = activity === id && navigationOpen;
-              return <Tooltip key={id} open={(isMobile || !railExpanded) && railTooltipActivity === id}>
-                <TooltipTrigger asChild>
-                  <Button
-                    size={isMobile || !railExpanded ? "icon" : "sm"}
-                    variant="ghost"
-                    className={cn(
-                      "relative h-9 rounded-lg text-muted-foreground",
-                      isMobile || !railExpanded ? "w-9 px-0" : "w-full justify-start px-2.5",
-                      active && "bg-accent text-accent-foreground",
-                    )}
-                    aria-label={label}
-                    aria-pressed={active}
-                    data-tour={railTourTarget(id)}
-                    onPointerEnter={() => setRailTooltipActivity(id)}
-                    onPointerLeave={() => setRailTooltipActivity((current) => current === id ? undefined : current)}
-                    onFocus={() => setRailTooltipActivity(id)}
-                    onBlur={() => setRailTooltipActivity((current) => current === id ? undefined : current)}
-                    onClick={() => selectActivity(id)}
-                  >
-                    {active ? <span className="absolute -left-1.5 h-5 w-0.5 rounded-r bg-primary" /> : null}
-                    <Icon className="size-[17px]" />
-                    {!isMobile && railExpanded ? <span className="truncate">{label}</span> : null}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right">{label}</TooltipContent>
-              </Tooltip>;
-            })}
-          </nav>
-          <div className={cn("mt-auto flex w-full flex-col gap-1 border-t border-border/70 pt-2 pb-2", isMobile || !railExpanded ? "items-center" : "items-start px-1.5")}>
-            {/* {!isMobile ? (
-            <Tooltip open={!railExpanded && railUtilityTooltip === "navigation"}>
-              <TooltipTrigger asChild>
-                <Button
-                  size={railExpanded ? "sm" : "icon"}
-                  variant="ghost"
-                  className={cn("h-9 gap-2 rounded-lg text-xs font-medium text-muted-foreground", railExpanded ? "w-full justify-start px-2.5" : "w-9 px-0")}
-                  onPointerEnter={() => setRailUtilityTooltip("navigation")}
-                  onPointerLeave={() => setRailUtilityTooltip(undefined)}
-                  onFocus={() => setRailUtilityTooltip("navigation")}
-                  onBlur={() => setRailUtilityTooltip(undefined)}
-                  onClick={toggleRail}
-                  aria-label={railExpanded ? "Collapse workspace navigation" : "Expand workspace navigation"}
-                >
-                  <span className="flex size-7 shrink-0 items-center justify-center">
-                    {railExpanded ? <ChevronLeft className="size-[17px]" /> : <ChevronRight className="size-[17px]" />}
-                  </span>
-                  {railExpanded ? <span>Collapse</span> : null}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right">Expand navigation</TooltipContent>
-            </Tooltip>
-          ) : null} */}
-            {/* Opens the shortcut cheatsheet dialog; not an Activity panel, so
-                it bypasses selectActivity and keeps its own tooltip state. */}
-            <Tooltip open={shortcutsTooltipOpen && (isMobile || !railExpanded)}>
-              <TooltipTrigger asChild>
-                <Button
-                  size={isMobile || !railExpanded ? "icon" : "sm"}
-                  variant="ghost"
-                  className={cn(
-                    "relative h-9 gap-2 rounded-lg text-xs font-medium text-muted-foreground",
-                    isMobile || !railExpanded ? "w-9 px-0" : "w-full justify-start px-2.5",
-                  )}
-                  aria-label="Shortcuts"
-                  aria-haspopup="dialog"
-                  data-tour="shortcuts"
-                  onPointerEnter={() => setShortcutsTooltipOpen(true)}
-                  onPointerLeave={() => setShortcutsTooltipOpen(false)}
-                  onFocus={() => setShortcutsTooltipOpen(true)}
-                  onBlur={() => setShortcutsTooltipOpen(false)}
-                  onClick={() => {
-                    setShortcutsTooltipOpen(false);
-                    setShortcutsOpen(true);
-                  }}
-                >
-                  <span className="flex size-7 shrink-0 items-center justify-center">
-                    <Info className="size-[17px]" />
-                  </span>
-                  {!isMobile && railExpanded ? <span className="truncate">Shortcuts</span> : null}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right">Shortcuts</TooltipContent>
-            </Tooltip>
-            {(() => {
-              const { id, label, icon: Icon } = SKILLS_RAIL_ITEM;
-              const active = activity === id && navigationOpen;
-              // Same icon/label geometry as the Collapse and account buttons:
-              // size-7 icon box, gap-2, text-xs font-medium, px-2.5 expanded.
-              return <Tooltip key={id} open={(isMobile || !railExpanded) && railTooltipActivity === id}>
-                <TooltipTrigger asChild>
-                  <Button
-                    size={isMobile || !railExpanded ? "icon" : "sm"}
-                    variant="ghost"
-                    className={cn(
-                      "relative h-9 gap-2 rounded-lg text-xs font-medium text-muted-foreground",
-                      isMobile || !railExpanded ? "w-9 px-0" : "w-full justify-start px-2.5",
-                      active && "bg-accent text-accent-foreground",
-                    )}
-                    aria-label={label}
-                    aria-pressed={active}
-                    data-tour={railTourTarget(id)}
-                    onPointerEnter={() => setRailTooltipActivity(id)}
-                    onPointerLeave={() => setRailTooltipActivity((current) => current === id ? undefined : current)}
-                    onFocus={() => setRailTooltipActivity(id)}
-                    onBlur={() => setRailTooltipActivity((current) => current === id ? undefined : current)}
-                    onClick={() => selectActivity(id)}
-                  >
-                    {active ? <span className="absolute -left-1.5 h-5 w-0.5 rounded-r bg-primary" /> : null}
-                    <span className="flex size-7 shrink-0 items-center justify-center">
-                      <Icon className="size-[17px]" />
-                    </span>
-                    {!isMobile && railExpanded ? <span className="truncate">{label}</span> : null}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right">{label}</TooltipContent>
-              </Tooltip>;
-            })()}
-            <div className={cn("mb-1 w-full border-t border-border/50", isMobile || !railExpanded ? "max-w-6" : "")} aria-hidden="true" />
-            {userMenu ? (
-              <div className={cn(isMobile || !railExpanded ? "w-9" : "w-full")} data-tour="account">
-                {userMenu}
-              </div>
-            ) : null}
-          </div>
-        </aside>
-
-        {isMobile && navigationOpen ? <button className="fixed inset-0 z-30 bg-black/20" aria-label="Close navigation" onClick={() => setNavigationOpen(false)} /> : null}
-
-        <aside
-          className={cn(
-            "z-40 flex shrink-0 flex-col overflow-hidden border-r bg-sidebar transition-[width,transform] duration-200",
-            resizingPanel === "nav" && "transition-none",
-            isMobile ? "fixed inset-y-0 left-12 w-[min(82vw,320px)] shadow-xl" : navigationOpen ? "" : "w-0 border-r-0",
-            isMobile && !navigationOpen && "-translate-x-[110%]",
-          )}
-          style={!isMobile && navigationOpen ? { width: navWidth } : undefined}
-        >
-          <div className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
-            <ProjectSwitcher projectId={projectId} projectName={projectName} initialProjects={initialSwitcherProjects} />
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              onClick={() => setNavigationOpen(false)}
-              aria-label="Hide navigation"
+        {!isMobile ? (
+          <>
+            <aside
+              data-expanded={railExpanded}
+              className={cn(
+                "workspace-rail z-50 hidden shrink-0 flex-col border-r bg-sidebar pt-2 pb-2 md:flex",
+                resizingPanel === "nav" ? "transition-none" : "transition-[width] duration-200",
+                !railExpanded ? "w-12 items-center" : "w-44 items-stretch",
+              )}
+              style={railExpanded ? { width: railWidth } : undefined}
             >
-              <ChevronLeft />
-            </Button>
-          </div>
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <NavigationContent
-              activity={activity}
-              projectId={projectId}
-              projectName={projectName}
-              initialFiles={initialFiles}
-              initialRootTreeChildren={initialRootTreeChildren}
-              initialAllFiles={initialAllFiles}
-              initialKnowledgeDocuments={initialKnowledgeDocuments}
-              initialSkills={initialSkills}
-              activeFilePath={activeFilePath}
-              onOpenFile={previewFile}
-              onOpenFileWithCue={openFileWithCue}
-              literatureSearchRequest={literatureSearchRequest}
-              onLiteratureSearchConsumed={() => setLiteratureSearchRequest(null)}
-              folderRevealRequest={folderRevealRequest}
-              onFolderRevealConsumed={() => setFolderRevealRequest(null)}
-            />
-          </div>
-        </aside>
+              <Brand
+                href="/workspace"
+                compact={!railExpanded}
+                className={cn("mb-3 h-9", !railExpanded ? "" : "px-2")}
+              />
+              <nav className="flex w-full min-h-0 flex-1 flex-col gap-1 overflow-hidden px-1.5" aria-label="Workspace navigation">
+                {activities.map(({ id, label, icon: Icon }) => {
+                  const active = activity === id && navigationOpen;
+                  return <Tooltip key={id} open={!railExpanded && railTooltipActivity === id}>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size={!railExpanded ? "icon" : "sm"}
+                        variant="ghost"
+                        className={cn(
+                          "relative h-9 rounded-lg text-muted-foreground",
+                          !railExpanded ? "w-9 px-0" : "w-full justify-start px-2.5",
+                          active && "bg-accent text-accent-foreground",
+                        )}
+                        aria-label={label}
+                        aria-pressed={active}
+                        data-tour={railTourTarget(id)}
+                        onPointerEnter={() => setRailTooltipActivity(id)}
+                        onPointerLeave={() => setRailTooltipActivity((current) => current === id ? undefined : current)}
+                        onFocus={() => setRailTooltipActivity(id)}
+                        onBlur={() => setRailTooltipActivity((current) => current === id ? undefined : current)}
+                        onClick={() => selectActivity(id)}
+                      >
+                        {active ? <span className="absolute -left-1.5 h-5 w-0.5 rounded-r bg-primary" /> : null}
+                        <Icon className="size-[17px]" />
+                        {railExpanded ? <span className="truncate">{label}</span> : null}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right">{label}</TooltipContent>
+                  </Tooltip>;
+                })}
+              </nav>
+              <div className={cn("mt-auto flex w-full flex-col gap-1 border-t border-border/70 pt-2 pb-2", !railExpanded ? "items-center" : "items-start px-1.5")}>
+                {/* Opens the shortcut cheatsheet dialog; not an Activity panel, so
+                    it bypasses selectActivity and keeps its own tooltip state. */}
+                <Tooltip open={shortcutsTooltipOpen && !railExpanded}>
+                  <TooltipTrigger asChild>
+                    <Button
+                      size={!railExpanded ? "icon" : "sm"}
+                      variant="ghost"
+                      className={cn(
+                        "relative h-9 gap-2 rounded-lg text-xs font-medium text-muted-foreground",
+                        !railExpanded ? "w-9 px-0" : "w-full justify-start px-2.5",
+                      )}
+                      aria-label="Shortcuts"
+                      aria-haspopup="dialog"
+                      data-tour="shortcuts"
+                      onPointerEnter={() => setShortcutsTooltipOpen(true)}
+                      onPointerLeave={() => setShortcutsTooltipOpen(false)}
+                      onFocus={() => setShortcutsTooltipOpen(true)}
+                      onBlur={() => setShortcutsTooltipOpen(false)}
+                      onClick={() => {
+                        setShortcutsTooltipOpen(false);
+                        setShortcutsOpen(true);
+                      }}
+                    >
+                      <span className="flex size-7 shrink-0 items-center justify-center">
+                        <Info className="size-[17px]" />
+                      </span>
+                      {railExpanded ? <span className="truncate">Shortcuts</span> : null}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">Shortcuts</TooltipContent>
+                </Tooltip>
+                {(() => {
+                  const { id, label, icon: Icon } = SKILLS_RAIL_ITEM;
+                  const active = activity === id && navigationOpen;
+                  // Same icon/label geometry as the Collapse and account buttons:
+                  // size-7 icon box, gap-2, text-xs font-medium, px-2.5 expanded.
+                  return <Tooltip key={id} open={!railExpanded && railTooltipActivity === id}>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size={!railExpanded ? "icon" : "sm"}
+                        variant="ghost"
+                        className={cn(
+                          "relative h-9 gap-2 rounded-lg text-xs font-medium text-muted-foreground",
+                          !railExpanded ? "w-9 px-0" : "w-full justify-start px-2.5",
+                          active && "bg-accent text-accent-foreground",
+                        )}
+                        aria-label={label}
+                        aria-pressed={active}
+                        data-tour={railTourTarget(id)}
+                        onPointerEnter={() => setRailTooltipActivity(id)}
+                        onPointerLeave={() => setRailTooltipActivity((current) => current === id ? undefined : current)}
+                        onFocus={() => setRailTooltipActivity(id)}
+                        onBlur={() => setRailTooltipActivity((current) => current === id ? undefined : current)}
+                        onClick={() => selectActivity(id)}
+                      >
+                        {active ? <span className="absolute -left-1.5 h-5 w-0.5 rounded-r bg-primary" /> : null}
+                        <span className="flex size-7 shrink-0 items-center justify-center">
+                          <Icon className="size-[17px]" />
+                        </span>
+                        {railExpanded ? <span className="truncate">{label}</span> : null}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right">{label}</TooltipContent>
+                  </Tooltip>;
+                })()}
+                <div className={cn("mb-1 w-full border-t border-border/50", !railExpanded ? "max-w-6" : "")} aria-hidden="true" />
+                {userMenu ? (
+                  <div className={cn(!railExpanded ? "w-9" : "w-full")} data-tour="account">
+                    {userMenu}
+                  </div>
+                ) : null}
+              </div>
+            </aside>
 
-        {!isMobile && navigationOpen ? (
-          <PanelResizeHandle
-            panelSide="left"
-            label="Resize navigation sidebar"
-            value={navWidth}
-            active={resizingPanel === "nav"}
-            className="-ml-[3px]"
-            onResize={resizeNavPanel}
-            onResizeStart={() => setResizingPanel("nav")}
-            onResizeEnd={() => setResizingPanel(null)}
-          />
-        ) : null}
+            <aside
+              className={cn(
+                "z-40 hidden shrink-0 flex-col overflow-hidden border-r bg-sidebar transition-[width,transform] duration-200 md:flex",
+                resizingPanel === "nav" && "transition-none",
+                navigationOpen ? "" : "w-0 border-r-0",
+              )}
+              style={navigationOpen ? { width: navWidth } : undefined}
+            >
+              <div className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
+                <ProjectSwitcher projectId={projectId} projectName={projectName} initialProjects={initialSwitcherProjects} />
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  onClick={() => setNavigationOpen(false)}
+                  aria-label="Hide navigation"
+                >
+                  <ChevronLeft />
+                </Button>
+              </div>
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                <NavigationContent
+                  activity={activity}
+                  projectId={projectId}
+                  projectName={projectName}
+                  initialFiles={initialFiles}
+                  initialRootTreeChildren={initialRootTreeChildren}
+                  initialAllFiles={initialAllFiles}
+                  initialKnowledgeDocuments={initialKnowledgeDocuments}
+                  initialSkills={initialSkills}
+                  activeFilePath={activeFilePath}
+                  onOpenFile={previewFile}
+                  onOpenFileWithCue={openFileWithCue}
+                  literatureSearchRequest={literatureSearchRequest}
+                  onLiteratureSearchConsumed={() => setLiteratureSearchRequest(null)}
+                  folderRevealRequest={folderRevealRequest}
+                  onFolderRevealConsumed={() => setFolderRevealRequest(null)}
+                />
+              </div>
+            </aside>
+
+            {navigationOpen ? (
+              <PanelResizeHandle
+                panelSide="left"
+                label="Resize navigation sidebar"
+                value={navWidth}
+                active={resizingPanel === "nav"}
+                className="-ml-[3px] hidden md:block"
+                onResize={resizeNavPanel}
+                onResizeStart={() => setResizingPanel("nav")}
+                onResizeEnd={() => setResizingPanel(null)}
+              />
+            ) : null}
+          </>
+        ) : (
+          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+            <SheetContent
+              side="left"
+              showCloseButton={false}
+              className="flex h-dvh w-[min(90vw,360px)] max-w-none flex-col gap-0 overflow-hidden bg-sidebar p-0 sm:max-w-[360px]"
+            >
+              <SheetTitle className="sr-only">Workspace navigation</SheetTitle>
+              <SheetDescription className="sr-only">
+                Switch between project sections, files, and workspace settings.
+              </SheetDescription>
+              <div className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
+                <Brand href="/workspace" compact className="shrink-0" />
+                <ProjectSwitcher
+                  projectId={projectId}
+                  projectName={projectName}
+                  initialProjects={initialSwitcherProjects}
+                />
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="ghost"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close navigation"
+                >
+                  <X className="size-4" />
+                </Button>
+              </div>
+              <nav
+                ref={mobileActivityNavRef}
+                aria-label="Workspace sections"
+                className="mobile-activity-strip flex shrink-0 items-center gap-1.5 overflow-x-auto border-b px-3 py-2"
+              >
+                {[...activities, SKILLS_RAIL_ITEM].map(({ id, label, icon: Icon }) => {
+                  const active = activity === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      data-activity={id}
+                      data-tour={railTourTarget(id)}
+                      aria-pressed={active}
+                      onClick={() => selectActivity(id)}
+                      className={cn(
+                        "relative flex h-8 shrink-0 snap-start items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                        active
+                          ? "border-primary/40 bg-accent text-accent-foreground after:absolute after:inset-x-2 after:bottom-0 after:border-b-2 after:border-primary"
+                          : "border-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                      )}
+                    >
+                      <Icon className="size-3.5 shrink-0" />
+                      <span className="whitespace-nowrap">{label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                <NavigationContent
+                  activity={activity}
+                  projectId={projectId}
+                  projectName={projectName}
+                  initialFiles={initialFiles}
+                  initialRootTreeChildren={initialRootTreeChildren}
+                  initialAllFiles={initialAllFiles}
+                  initialKnowledgeDocuments={initialKnowledgeDocuments}
+                  initialSkills={initialSkills}
+                  activeFilePath={activeFilePath}
+                  onOpenFile={previewFile}
+                  onOpenFileWithCue={openFileWithCue}
+                  literatureSearchRequest={literatureSearchRequest}
+                  onLiteratureSearchConsumed={() => setLiteratureSearchRequest(null)}
+                  folderRevealRequest={folderRevealRequest}
+                  onFolderRevealConsumed={() => setFolderRevealRequest(null)}
+                />
+              </div>
+              {userMenu ? (
+                <div className="mobile-nav-footer flex shrink-0 items-center justify-between gap-2 border-t border-border/70 bg-sidebar px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+                  <div data-tour="account" className="mobile-nav-user min-w-0 flex-1">
+                    {userMenu}
+                  </div>
+                </div>
+              ) : null}
+            </SheetContent>
+          </Sheet>
+        )}
 
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="flex h-12 shrink-0 items-end border-b bg-muted/45 pt-1.5">
+          <div className="flex h-12 shrink-0 items-center gap-1.5 border-b bg-background px-2 md:hidden">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              className="shrink-0 text-muted-foreground"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open workspace navigation"
+              aria-expanded={mobileNavOpen}
+            >
+              <PanelLeft className="size-4.5" />
+            </Button>
+
+            <DropdownMenu open={mobileFilesMenuOpen} onOpenChange={setMobileFilesMenuOpen}>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Switch or create file"
+                  className={cn(
+                    "flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-border/70 bg-card/70 px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-card",
+                    attentionTabPath && attentionTabPath === activeFilePath && "tab-attention",
+                  )}
+                >
+                  {activeFile ? (
+                    <>
+                      <FileTabIcon name={activeFile.name} />
+                      <span className={cn("min-w-0 flex-1 truncate text-left", previewFilePath === activeFile.path && "italic")}>
+                        {isUntitledDraftPath(activeFile.path) ? untitledDraftTabLabel(activeFile.path) : activeFile.name}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="min-w-0 flex-1 truncate text-left text-muted-foreground">{projectName}</span>
+                  )}
+                  {openFiles.length > 1 ? (
+                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground tabular-nums">
+                      {openFiles.length}
+                    </span>
+                  ) : null}
+                  <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-[min(18rem,calc(100vw-1.5rem))]">
+                {openFiles.length > 0 ? (
+                  <>
+                    <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Open Files
+                    </DropdownMenuLabel>
+                    <div className="max-h-56 overflow-y-auto">
+                      {openFiles.map((file) => {
+                        const isActive = activeFilePath === file.path;
+                        return (
+                          <div key={file.path} className="flex items-center gap-1">
+                            <DropdownMenuItem
+                              className={cn(
+                                "min-w-0 flex-1 cursor-pointer gap-2 text-xs",
+                                isActive && "bg-accent/70 font-medium text-accent-foreground",
+                                previewFilePath === file.path && "italic",
+                              )}
+                              onSelect={() => {
+                                setActiveFilePath(file.path);
+                                setFileInUrl(file.path);
+                              }}
+                            >
+                              <FileTabIcon name={file.name} />
+                              <span className="min-w-0 flex-1 truncate">
+                                {isUntitledDraftPath(file.path) ? untitledDraftTabLabel(file.path) : file.name}
+                              </span>
+                              {isActive ? <Check className="size-3.5 shrink-0 text-primary" /> : null}
+                            </DropdownMenuItem>
+                            <button
+                              type="button"
+                              aria-label={`Close ${file.name}`}
+                              onClick={() => closeFile(file.path)}
+                              className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                            >
+                              <X className="size-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <DropdownMenuSeparator />
+                  </>
+                ) : null}
+                <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  New File
+                </DropdownMenuLabel>
+                {renderNewFileMenuItems()}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <div className="flex shrink-0 items-center gap-0.5">
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                className="size-8 shrink-0 text-muted-foreground"
+                onClick={() => setQuickOpen(true)}
+                data-tour={isMobile ? "quick-open" : undefined}
+                aria-label="Quick open files, library, or literature"
+              >
+                <Search className="size-4" />
+              </Button>
+              {activeFilePath && isMarkdownFilePath(activeFilePath) && !reviewOpen ? (
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="ghost"
+                  className="size-8 shrink-0 text-muted-foreground"
+                  onClick={openReviewPanel}
+                  data-tour={isMobile ? "review" : undefined}
+                  aria-label="Open document review"
+                >
+                  <ShieldCheck className="size-4.5" />
+                </Button>
+              ) : null}
+              {!agentOpen ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  className="ml-0.5 h-8 gap-1.5 border border-[#b97827] bg-brand-warm px-2 text-[#15232c] shadow-none ring-1 ring-[#b97827]/20 hover:bg-[#eba14c] hover:text-[#15232c]"
+                  onClick={openAgentPanel}
+                  data-tour={isMobile ? "agent-toggle" : undefined}
+                  aria-label="Open Beeblio AI"
+                >
+                  <img src="/beeblio-mark.svg" alt="" className="size-4.5 rounded-sm" />
+                  <span className="text-xs font-semibold">AI</span>
+                </Button>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="hidden h-12 shrink-0 items-end border-b bg-muted/45 pt-1.5 md:flex">
             <div
               ref={fileTabsRef}
               aria-label="Open files"
@@ -1487,21 +1735,7 @@ export function ProjectLayoutUI({
                   <TooltipContent>New File</TooltipContent>
                 </Tooltip>
                 <DropdownMenuContent align="start">
-                  <DropdownMenuItem onSelect={() => createUntitledDraft("markdown")}>
-                    <FileText />Document
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => createUntitledDraft("excalidraw")}>
-                    <PenTool />Drawing
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setNewArtifactKind("form")}>
-                    <ClipboardList />Survey Form
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setNewArtifactKind("matrix")}>
-                    <Table2 />Literature Matrix
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setNewCustomOpen(true)}>
-                    <Code2 />Custom
-                  </DropdownMenuItem>
+                  {renderNewFileMenuItems()}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -1514,7 +1748,7 @@ export function ProjectLayoutUI({
                   className="mb-[5px] size-8 shrink-0 self-center text-muted-foreground"
                   onClick={() => setQuickOpen(true)}
                   aria-label="Quick open files, library, or literature"
-                  data-tour="quick-open"
+                  data-tour={!isMobile ? "quick-open" : undefined}
                   aria-keyshortcuts="Control+P Meta+P"
                 >
                   <Search className="size-4" />
@@ -1531,7 +1765,7 @@ export function ProjectLayoutUI({
                   // onClick={() => notifyUpcomingFeature("Document Review")}
                   onClick={openReviewPanel}
                   aria-label="Open document review"
-                  data-tour="review"
+                  data-tour={!isMobile ? "review" : undefined}
                 >
                   <ShieldCheck className="size-4.5" />
                 </Button>
@@ -1549,7 +1783,7 @@ export function ProjectLayoutUI({
                 // } 
                 onClick={openAgentPanel}
                 aria-label="Open Beeblio AI"
-                data-tour="agent-toggle"
+                data-tour={!isMobile ? "agent-toggle" : undefined}
               >
                 <img src="/beeblio-mark.svg" alt="" className="size-5 rounded-md" />
                 <span className="font-semibold">Beeblio AI</span>
@@ -1566,7 +1800,7 @@ export function ProjectLayoutUI({
                   <div className="mx-auto mb-4 flex size-11 items-center justify-center rounded-xl border bg-card text-muted-foreground"><FolderOpen className="size-5" /></div>
                   <h1 className="text-base font-semibold">Open a File to Begin</h1>
                   <p className="mt-1 text-sm text-muted-foreground">Choose a File from the File Explorer.</p>
-                  {!(navigationOpen && activity === "files") ? (
+                  {!(isMobile ? mobileNavOpen : navigationOpen && activity === "files") ? (
                     <Button
                       size="sm"
                       variant="outline"
@@ -1574,7 +1808,8 @@ export function ProjectLayoutUI({
                       onClick={() => {
                         rememberRailActivity(projectId, "files");
                         setActivity("files");
-                        setNavigationOpen(true);
+                        if (isMobile) setMobileNavOpen(true);
+                        else setNavigationOpen(true);
                       }}
                     >
                       <Files /> Browse Files
@@ -1584,7 +1819,7 @@ export function ProjectLayoutUI({
               </div>
             )}
           </div>
-          <footer className="flex h-6 shrink-0 items-center justify-between border-t bg-sidebar px-2 text-[10px] text-muted-foreground">
+          <footer className="hidden h-6 shrink-0 items-center justify-between border-t bg-sidebar px-2 text-[10px] text-muted-foreground md:flex">
             <span className="truncate">
               {activeFile
                 ? isUntitledDraftPath(activeFile.path)
@@ -1732,17 +1967,13 @@ export function ProjectLayoutUI({
                 setNewCustomError(undefined);
               }}
               extension={`.${newCustomExtension}`}
+              extensionOptions={customFileExtensionOptions}
+              onExtensionChange={(ext) => setNewCustomExtension(ext.replace(/^\./, "") as CustomFileExtension)}
               ariaLabel="File name"
               placeholder="File name"
               autoFocus
               disabled={newCustomPending}
             />
-            <Select value={newCustomExtension} onValueChange={(value) => setNewCustomExtension(value as CustomFileExtension)} disabled={newCustomPending}>
-              <SelectTrigger className="w-full" aria-label="File type"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {customFileTypes.map((type) => <SelectItem key={type.extension} value={type.extension}>{type.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
             {newCustomError ? <p className="text-sm text-destructive">{newCustomError}</p> : null}
             <DialogFooter>
               <Button type="button" variant="ghost" disabled={newCustomPending} onClick={() => {
@@ -1955,7 +2186,11 @@ function NavigationContent({
   initialSkills?: SkillSummary[];
   activeFilePath?: string;
   onOpenFile: (file: FileEntry, pinned?: boolean) => void;
-  onOpenFileWithCue: (file: FileEntry) => void;
+  onOpenFileWithCue: (
+    file: FileEntry,
+    pinned?: boolean,
+    options?: { keepMobileNavOpen?: boolean },
+  ) => void;
   literatureSearchRequest?: { query: string } | null;
   onLiteratureSearchConsumed?: () => void;
   folderRevealRequest?: { path: string } | null;

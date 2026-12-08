@@ -1,5 +1,6 @@
 "use client";
 
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,18 +14,26 @@ export function splitFileName(name: string) {
     : { stem: name, extension: "" };
 }
 
+export type FileNameExtensionOption = {
+  /** Includes the leading dot (e.g. ".txt"), matching the `extension` prop. */
+  value: string;
+  label: string;
+};
+
 /**
- * Name field that locks the file type in place: the stem is editable while
- * the extension rides along as a read-only suffix, so renames and saves
- * can't change what kind of file it is. Mirrors the shared Input's styling
- * (components/ui/input.tsx) with the focus state lifted onto the wrapper so
- * it spans both halves of the field.
+ * Name field with a file-type suffix on the right: read-only by default (so
+ * renames and saves can't change what kind of file it is), or an inline
+ * selector when `extensionOptions` and `onExtensionChange` are provided.
+ * Mirrors the shared Input's styling (components/ui/input.tsx) with the focus
+ * state lifted onto the wrapper so it spans both halves of the field.
  */
 export function FileNameInput({
   value,
   onChange,
   onEnter,
   extension,
+  extensionOptions,
+  onExtensionChange,
   autoFocus,
   ariaLabel,
   placeholder,
@@ -36,11 +45,16 @@ export function FileNameInput({
   onEnter?: () => void;
   /** Includes the leading dot; empty for extension-less names. */
   extension: string;
+  /** When provided with `onExtensionChange`, turns the suffix into a file-type selector. */
+  extensionOptions?: readonly FileNameExtensionOption[];
+  onExtensionChange?: (extension: string) => void;
   autoFocus?: boolean;
   ariaLabel?: string;
   placeholder?: string;
   disabled?: boolean;
 }) {
+  const selectableExtension = Boolean(extensionOptions?.length && onExtensionChange);
+
   return (
     <div
       className={cn(
@@ -63,10 +77,30 @@ export function FileNameInput({
         disabled={disabled}
         className="h-full w-full min-w-0 bg-transparent px-3.5 text-base outline-none placeholder:text-muted-foreground/75 disabled:cursor-not-allowed md:text-sm"
       />
-      {extension ? (
+      {selectableExtension ? (
+        <Select
+          value={extension}
+          onValueChange={onExtensionChange}
+          disabled={disabled}
+        >
+          <SelectTrigger
+            aria-label="File type"
+            className="h-full shrink-0 gap-1.5 rounded-none rounded-r-[11px] border-0 border-l border-input/70 bg-muted/50 px-3 py-0 text-sm font-medium text-foreground shadow-none hover:border-input/70 hover:bg-muted focus-visible:border-input/70 focus-visible:bg-muted focus-visible:ring-0 data-[size=default]:h-full dark:bg-muted/30 dark:hover:bg-muted/50"
+          >
+            <span>{extension}</span>
+          </SelectTrigger>
+          <SelectContent position="popper" align="end" className="max-h-72">
+            {extensionOptions!.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : extension ? (
         <span
           className={cn(
-            "flex shrink-0 select-none items-center whitespace-nowrap border-l border-input/70 bg-muted/50 px-3 text-sm text-muted-foreground dark:bg-muted/30",
+            "flex shrink-0 select-none items-center whitespace-nowrap rounded-r-[11px] border-l border-input/70 bg-muted/50 px-3 text-sm text-muted-foreground dark:bg-muted/30",
           )}
           title="File type"
         >

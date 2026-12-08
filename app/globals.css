@@ -158,6 +158,73 @@ body.workspace-fullscreen {
   display: inline;
 }
 
+/* Mobile navigation Sheet footer: surface the rail's workspace menu label
+   inline without duplicating the menu component. */
+.mobile-nav-footer .workspace-rail-label {
+  display: inline;
+}
+
+.mobile-nav-user .workspace-rail-secondary {
+  height: 2.25rem;
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 0.5rem;
+  padding-inline: 0.375rem;
+}
+
+.mobile-nav-user .workspace-rail-secondary [data-slot="avatar"] {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* Horizontal scrollable activity strip inside the mobile left navigation Sheet. */
+.mobile-activity-strip {
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 1.25rem;
+}
+
+.mobile-activity-strip::-webkit-scrollbar {
+  display: none;
+}
+
+@property --mobile-strip-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --mobile-strip-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll()) {
+  .mobile-activity-strip {
+    --mobile-strip-fade-size: 1.75rem;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--mobile-strip-fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--mobile-strip-fade-end) 100% no-repeat no-clip;
+    animation: mobile-strip-reveal-start linear both, mobile-strip-hide-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--mobile-strip-fade-size), calc(100% - var(--mobile-strip-fade-size)) 100%;
+  }
+
+  @keyframes mobile-strip-reveal-start {
+    to {
+      --mobile-strip-fade-start: var(--mobile-strip-fade-size);
+    }
+  }
+
+  @keyframes mobile-strip-hide-end {
+    from {
+      --mobile-strip-fade-end: var(--mobile-strip-fade-size);
+    }
+  }
+}
+
 /* Attention cue pointing at an already-open editor tab, e.g. when the
    Bibliography rail button is clicked while references.bib is on screen. */
 @keyframes tab-attention {
