@@ -124,6 +124,41 @@ export const knowledgeDocuments = sqliteTable(
   ],
 );
 
+export const knowledgeQueries = sqliteTable(
+  "knowledge_queries",
+  {
+    id: text("id").primaryKey().$defaultFn(() => randomUUID()),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
+    query: text("query").notNull(),
+    answer: text("answer").notNull(),
+    citations: text("citations", { mode: "json" })
+      .$type<
+        Array<{
+          filePath: string;
+          fileName: string;
+          pageNumber?: number;
+          excerpt?: string;
+          citationKey?: string;
+        }>
+      >()
+      .notNull()
+      .default([]),
+    model: text("model"),
+    source: text("source").notNull().default("panel"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(cast(unixepoch('subsec') * 1000 as integer))`)
+      .$defaultFn(() => new Date()),
+  },
+  (t) => [
+    check("knowledge_queries_source_check", sql`${t.source} in ('panel', 'agent', 'mcp')`),
+    index("knowledge_queries_project_created_idx").on(t.projectId, t.createdAt),
+  ],
+);
+
 export const publicFiles = sqliteTable(
   "public_files",
   {
