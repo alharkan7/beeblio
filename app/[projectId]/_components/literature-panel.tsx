@@ -49,7 +49,11 @@ export function LiteraturePanel({
   initialAllFiles?: FileEntry[];
   activeFilePath?: string;
   onOpenFile: (file: FileEntry, pinned?: boolean) => void;
-  onOpenFileWithCue?: (file: FileEntry, pinned?: boolean) => void;
+  onOpenFileWithCue?: (
+    file: FileEntry,
+    pinned?: boolean,
+    options?: { keepMobileNavOpen?: boolean },
+  ) => void;
   searchRequest?: { query: string } | null;
   onSearchRequestConsumed?: () => void;
 }) {
@@ -77,17 +81,19 @@ export function LiteraturePanel({
     setTab(next);
     if (next === "library") {
       // Match the old Reference Manager rail item: the library view centers
-      // on the project bibliography database.
-      const opener = onOpenFileWithCue ?? onOpenFile;
-      opener(
-        {
-          name: PROJECT_BIBLIOGRAPHY_NAME,
-          path: PROJECT_BIBLIOGRAPHY_PATH,
-          isDir: false,
-          size: 0,
-        },
-        false,
-      );
+      // on the project bibliography database. Keep the mobile drawer open so
+      // users can still view the Library tab's contents.
+      const bibliographyFile: FileEntry = {
+        name: PROJECT_BIBLIOGRAPHY_NAME,
+        path: PROJECT_BIBLIOGRAPHY_PATH,
+        isDir: false,
+        size: 0,
+      };
+      if (onOpenFileWithCue) {
+        onOpenFileWithCue(bibliographyFile, false, { keepMobileNavOpen: true });
+      } else {
+        onOpenFile(bibliographyFile, false);
+      }
     }
   };
 
