@@ -5,7 +5,10 @@ import { after } from "next/server";
 
 import { requireUser } from "@/lib/auth/session";
 import {
+  deleteKnowledgeQuery,
+  getKnowledgeQuery,
   listKnowledge,
+  listKnowledgeQueries,
   processKnowledgeDocument,
   queueKnowledgeFile,
   removeKnowledgeDocument,
@@ -14,6 +17,24 @@ import {
 export async function listKnowledgeDocuments(projectId: string) {
   const user = await requireUser();
   return listKnowledge(user.id, projectId);
+}
+
+export async function listKnowledgeHistory(
+  projectId: string,
+  options?: { limit?: number; before?: string },
+) {
+  const user = await requireUser();
+  return listKnowledgeQueries(user.id, projectId, options);
+}
+
+export async function getKnowledgeHistoryEntry(projectId: string, entryId: string) {
+  const user = await requireUser();
+  return getKnowledgeQuery(user.id, projectId, entryId);
+}
+
+export async function deleteKnowledgeHistoryEntry(projectId: string, entryId: string) {
+  const user = await requireUser();
+  await deleteKnowledgeQuery(user.id, projectId, entryId);
 }
 
 export async function addFileToKnowledge(projectId: string, filePath: string) {

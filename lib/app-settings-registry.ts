@@ -44,7 +44,7 @@ export const SETTINGS = [
   { name: "NCBI_API_KEY", label: "NCBI (PubMed)", group: "keys", kind: "secret", help: "PubMed literature search." },
   { name: "GOOGLE_TRANSCRIPTION_MODEL_ID", label: "Transcription Model", group: "google", kind: "model", placeholder: "gemini-3.5-transcribe", help: "Gemini model for transcribing audio and video." },
   { name: "GOOGLE_KNOWLEDGE_EMBEDDING_MODEL_ID", label: "Knowledge Embedding Model", group: "google", kind: "model", placeholder: "models/gemini-embedding-2", help: "Used when a Knowledge store is created; an existing store keeps its model." },
-  { name: "GOOGLE_KNOWLEDGE_QUERY_MODEL_ID", label: "Knowledge Query Model", group: "google", kind: "model", placeholder: "gemini-3.5-flash", help: "Gemini model with File Search support." },
+  { name: "GOOGLE_KNOWLEDGE_QUERY_MODEL_ID", label: "Knowledge Query Model", group: "google", kind: "model", placeholder: "gemini-3.5-flash-lite", help: "Gemini model with File Search support." },
   { name: "CROSSREF_MAILTO", label: "Crossref", group: "contact", kind: "email", placeholder: "you@example.org", help: "Crossref and PubMed metadata requests." },
   { name: "OPENALEX_EMAIL", label: "OpenAlex", group: "contact", kind: "email", placeholder: "you@example.org", help: "OpenAlex literature search." },
   { name: "PUBLIC_TUNNEL_ORIGIN", label: "Public Tunnel Origin", group: "sharing", kind: "url", placeholder: "https://…", help: "HTTPS address of a tunnel to this computer. Microsoft and other people cannot reach localhost." },

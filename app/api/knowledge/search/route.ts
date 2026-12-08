@@ -1,7 +1,13 @@
 import { z } from "zod";
 
 import { getUser } from "@/lib/auth/session";
-import { searchProjectKnowledge, type KnowledgeSearchResult } from "@/lib/knowledge";
+import { friendlyKnowledgeSearchError } from "@/lib/knowledge-errors";
+import {
+  saveKnowledgeQuery,
+  searchProjectKnowledge,
+  type KnowledgeQueryDetailDTO,
+  type KnowledgeSearchResult,
+} from "@/lib/knowledge";
 
 const inputSchema = z.object({
   projectId: z.string().min(1).max(200),
@@ -10,8 +16,8 @@ const inputSchema = z.object({
 
 type SearchEvent =
   | { type: "delta"; text: string }
-  | { type: "result"; result: KnowledgeSearchResult }
-  | { type: "error"; message: string };
+  | { type: "result"; result: KnowledgeSearchResult; entry?: KnowledgeQueryDetailDTO }
+  | { type: "error"; message: string; retryable?: boolean };
 
 export async function POST(request: Request): Promise<Response> {
   const user = await getUser();
@@ -30,13 +36,33 @@ export async function POST(request: Request): Promise<Response> {
         if (!cancelled && !providerAbort.signal.aborted) controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
       };
       try {
-        const { result } = await searchProjectKnowledge(user.id, projectId, query, {
+        const outcome = await searchProjectKnowledge(user.id, projectId, query, {
           abortSignal: providerAbort.signal,
           onTextDelta: (text) => send({ type: "delta", text }),
         });
-        send({ type: "result", result });
+        let entry: KnowledgeQueryDetailDTO | undefined;
+        if (outcome.executed && !cancelled && !providerAbort.signal.aborted) {
+          try {
+            entry = await saveKnowledgeQuery(user.id, projectId, {
+              query,
+              result: outcome.result,
+              model: outcome.model,
+              source: "panel",
+            });
+          } catch (saveError) {
+            // Keep persistence non-fatal so the user still receives the answer.
+            console.error("[knowledge] failed to persist Q&A history", saveError);
+          }
+        }
+        send({ type: "result", result: outcome.result, ...(entry ? { entry } : {}) });
       } catch (error) {
-        send({ type: "error", message: error instanceof Error ? error.message : "Knowledge search failed." });
+        console.error("[knowledge] search failed", error);
+        const friendly = friendlyKnowledgeSearchError(error);
+        send({
+          type: "error",
+          message: friendly.message,
+          retryable: friendly.retryable,
+        });
       } finally {
         if (!cancelled) controller.close();
       }
