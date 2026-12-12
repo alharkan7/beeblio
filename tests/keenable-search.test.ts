@@ -5,6 +5,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, test } from "node:test";
 
 import type { ToolContext } from "eve/tools";
+import type { z } from "zod";
 
 import keenableSearch from "../agent/tools/keenable_search.ts";
 
@@ -19,7 +20,7 @@ describe("keenable_search tool", () => {
   let calls: Captured[];
 
   // execute() is typed for sync, async, and streaming tools; this one returns a promise.
-  const search = (input: { query: string; count: number }) =>
+  const search = (input: { query: string; count: number; objective?: string }) =>
     Promise.resolve(keenableSearch.execute(input, ctx)) as Promise<SearchOutput>;
 
   const respondWith = (response: Response) => {
@@ -82,6 +83,38 @@ describe("keenable_search tool", () => {
     assert.equal(headers["X-API-Key"], "test-key");
     assert.equal(headers["X-Keenable-Title"], "Beeblio");
     assert.deepEqual(output.results, []);
+  });
+
+  test("sends a trimmed, capped objective only when it is not blank", async () => {
+    const run = async (objective?: string) => {
+      respondWith(Response.json({ results: [] }));
+      await search({ query: "q", count: 5, objective });
+    };
+
+    await run();
+    await run("   ");
+    await run("  Checking a dosage claim for a literature review.  ");
+    await run("z".repeat(1_500));
+
+    const bodies = calls.map((call) => String(call.init.body));
+    assert.equal(bodies[0], '{"query":"q","max_results":5}');
+    assert.equal(bodies[1], bodies[0]);
+    assert.deepEqual(JSON.parse(bodies[2]), {
+      query: "q",
+      max_results: 5,
+      objective: "Checking a dosage claim for a literature review.",
+    });
+    assert.equal(JSON.parse(bodies[3]).objective, "z".repeat(1_000));
+  });
+
+  test("offers objective on keenable_search only, not on the other search tools", async () => {
+    const { default: braveSearch } = await import("../agent/tools/brave_search.ts");
+    const { default: webSearch } = await import("../agent/tools/web_search.ts");
+    const shape = (tool: { inputSchema: unknown }) => Object.keys((tool.inputSchema as z.ZodObject<z.ZodRawShape>).shape ?? {});
+    assert.ok(shape(keenableSearch).includes("objective"));
+    assert.equal(shape(braveSearch).includes("objective"), false);
+    assert.deepEqual(shape(braveSearch), ["query", "count"]);
+    assert.equal(shape(webSearch).includes("objective"), false);
   });
 
   test("reports a failed response", async () => {
