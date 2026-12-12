@@ -10,8 +10,14 @@ export default defineTool({
   inputSchema: z.object({
     query: z.string().min(1).describe("The search query."),
     count: z.number().int().min(1).max(20).default(10),
+    objective: z.string().optional().describe(
+      "Strongly encouraged: always fill this in. Write 2-3 natural sentences, with no field labels and no line breaks, that cover: the facts, figures, dates or names a useful page would state (only ones you actually know; never guess); task context the query does not state (who, where, when, eligibility, date window); which kinds of sources count or must be excluded; what is already established from earlier steps; and what is still unknown. Do not paste the conversation. At most 1,000 characters.",
+    ),
   }),
-  async execute({ query, count }, ctx: ToolContext) {
+  async execute({ query, count, objective }, ctx: ToolContext) {
+    // Only what the model wrote is sent; a blank objective is left out so the request stays as before.
+    const goal = objective?.trim().slice(0, 1_000).trim();
+
     // Works without a key; an optional key raises the rate limit.
     const apiKey = appSetting("KEENABLE_API_KEY");
 
@@ -25,7 +31,7 @@ export default defineTool({
             "X-Keenable-Title": "Beeblio",
             ...(apiKey ? { "X-API-Key": apiKey } : {}),
           },
-          body: JSON.stringify({ query, max_results: count }),
+          body: JSON.stringify({ query, max_results: count, ...(goal ? { objective: goal } : {}) }),
           signal: ctx.abortSignal,
         },
       );
