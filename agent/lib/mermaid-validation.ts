@@ -1,7 +1,7 @@
 // Mermaid's public parse API initializes browser sanitization even for syntax
 // checks. The pinned flowchart parser can validate without a DOM.
 // @ts-expect-error Mermaid does not publish declarations for its bundled chunk.
-import { diagram as flowchartDiagram } from "mermaid/dist/chunks/mermaid.core/chunk-PUDLZKDR.mjs";
+import { diagram as flowchartDiagram } from "mermaid/dist/chunks/mermaid.core/flowDiagram-UKHOOZJN.mjs";
 
 type FlowchartDatabase = {
   clear: () => void;
