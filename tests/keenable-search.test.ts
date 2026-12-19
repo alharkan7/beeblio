@@ -14,7 +14,7 @@ type SearchOutput = { query: string; results: Array<{ title: string; url: string
 
 describe("keenable_search tool", () => {
   const originalFetch = globalThis.fetch;
-  const originalEnv = { BEEBLIO_DATA_DIR: process.env.BEEBLIO_DATA_DIR, KEENABLE_API_KEY: process.env.KEENABLE_API_KEY };
+  const originalEnv = { BEEBLIO_DATA_DIR: process.env.BEEBLIO_DATA_DIR, KEENABLE_API_KEY: process.env.KEENABLE_API_KEY, KEENABLE_SEND_OBJECTIVE: process.env.KEENABLE_SEND_OBJECTIVE };
   const ctx = { abortSignal: new AbortController().signal } as unknown as ToolContext;
   let dir: string;
   let calls: Captured[];
@@ -34,6 +34,7 @@ describe("keenable_search tool", () => {
     dir = mkdtempSync(path.join(tmpdir(), "beeblio-keenable-"));
     process.env.BEEBLIO_DATA_DIR = dir;
     delete process.env.KEENABLE_API_KEY;
+    delete process.env.KEENABLE_SEND_OBJECTIVE;
     calls = [];
   });
 
@@ -85,7 +86,19 @@ describe("keenable_search tool", () => {
     assert.deepEqual(output.results, []);
   });
 
+  test("sends no objective unless KEENABLE_SEND_OBJECTIVE is on", async () => {
+    for (const value of [undefined, "", "off", "0", "false"]) {
+      if (value === undefined) delete process.env.KEENABLE_SEND_OBJECTIVE;
+      else process.env.KEENABLE_SEND_OBJECTIVE = value;
+      respondWith(Response.json({ results: [] }));
+      await search({ query: "q", count: 5, objective: "Checking a dosage claim for a literature review." });
+    }
+    assert.equal(calls.length, 5);
+    for (const call of calls) assert.equal(String(call.init.body), '{"query":"q","max_results":5}');
+  });
+
   test("sends a trimmed, capped objective only when it is not blank", async () => {
+    process.env.KEENABLE_SEND_OBJECTIVE = "on";
     const run = async (objective?: string) => {
       respondWith(Response.json({ results: [] }));
       await search({ query: "q", count: 5, objective });
@@ -105,6 +118,16 @@ describe("keenable_search tool", () => {
       objective: "Checking a dosage claim for a literature review.",
     });
     assert.equal(JSON.parse(bodies[3]).objective, "z".repeat(1_000));
+  });
+
+  test("caps the objective at 1,000 Unicode code points, never splitting a character", async () => {
+    process.env.KEENABLE_SEND_OBJECTIVE = "on";
+    respondWith(Response.json({ results: [] }));
+    // The 1,000th code point is an emoji, two UTF-16 code units: a slice by units would cut it in half.
+    await search({ query: "q", count: 5, objective: `${"z".repeat(999)}😀${"z".repeat(10)}` });
+    const sent = JSON.parse(String(calls[0].init.body)).objective as string;
+    assert.equal(Array.from(sent).length, 1_000);
+    assert.equal(sent, `${"z".repeat(999)}😀`);
   });
 
   test("offers objective on keenable_search only, not on the other search tools", async () => {
