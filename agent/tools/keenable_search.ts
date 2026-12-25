@@ -4,14 +4,24 @@ import type { ToolContext } from "eve/tools";
 import { fetchWithTimeout, truncateText } from "../lib/tool-runtime";
 import { appSetting } from "../../lib/app-settings";
 
+/** Opt-in: KEENABLE_SEND_OBJECTIVE is on, 1, true or yes. */
+const sendObjective = () => /^(on|1|true|yes)$/i.test((process.env.KEENABLE_SEND_OBJECTIVE ?? "").trim());
+
 export default defineTool({
   description:
     "Search the web with the Keenable Search API, which works without an API key. Use only when the user requests Keenable or when web_search and brave_search are unavailable or unsuccessful.",
   inputSchema: z.object({
     query: z.string().min(1).describe("The search query."),
     count: z.number().int().min(1).max(20).default(10),
+    objective: z.string().optional().describe(
+      "Strongly encouraged: always fill this in. Write 2-3 natural sentences, with no field labels and no line breaks, that cover: the facts, figures, dates or names a useful page would state (only ones you actually know; never guess); task context the query does not state (who, where, when, eligibility, date window); which kinds of sources count or must be excluded; which public facts are already settled; and what is still unknown. Public search criteria only: never include secrets, personal data, or private conversation or workspace content. Do not paste the conversation. At most 1,000 characters.",
+    ),
   }),
-  async execute({ query, count }, ctx: ToolContext) {
+  async execute({ query, count, objective }, ctx: ToolContext) {
+    // Off by default: the objective is sent only when KEENABLE_SEND_OBJECTIVE is on. Then only what the model wrote is
+    // sent, trimmed and cut to 1,000 Unicode code points; a blank one is left out so the request stays as before.
+    const goal = sendObjective() ? Array.from(objective?.trim() ?? "").slice(0, 1_000).join("").trim() : "";
+
     // Works without a key; an optional key raises the rate limit.
     const apiKey = appSetting("KEENABLE_API_KEY");
 
@@ -25,7 +35,7 @@ export default defineTool({
             "X-Keenable-Title": "Beeblio",
             ...(apiKey ? { "X-API-Key": apiKey } : {}),
           },
-          body: JSON.stringify({ query, max_results: count }),
+          body: JSON.stringify({ query, max_results: count, ...(goal ? { objective: goal } : {}) }),
           signal: ctx.abortSignal,
         },
       );
