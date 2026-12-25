@@ -18,6 +18,17 @@ Beeblio brings writing, an AI research assistant, and your project files into on
 
 The project [session page](./app/%5BprojectId%5D/%5B%5B...sessionId%5D%5D/page.tsx) connects the workspace to a new or saved conversation. Your project remains an ordinary folder on disk, so files you create or edit in Beeblio are available to your other tools.
 
+## Hosted MCP server
+
+Beeblio also runs as a hosted cloud workspace at [beeblio.org](https://beeblio.org), with a remote MCP server:
+
+- **MCP URL:** `https://beeblio.org/api/mcp` (remote, Streamable HTTP)
+- **Sign-in:** OAuth with your Beeblio account. No separate API key.
+
+Once connected, ChatGPT, Claude, Grok, Gemini, and other MCP clients that support remote OAuth connections can list and open your research projects, read and organize project files, work with your references and citations, use Beeblio's literature search, and save outputs back to the project. The hosted workspace reads SPSS `.sav`, Stata `.dta`, and SAS `.sas7bdat` files and runs Python analysis in isolated cloud sandboxes. Native R, SPSS, Stata, and SAS software are not installed; those datasets are analyzed in Python. Exports include Word DOCX with real Zotero citation fields. That export writes citation fields into the document; it is not live two-way sync with Zotero.
+
+Setup guide: [Using Beeblio on Your Existing Agent](https://beeblio.org/blog/using-beeblio-on-your-existing-agent)
+
 ## Requirements
 
 - Node.js 24 and pnpm 11
