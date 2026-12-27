@@ -1,0 +1,1 @@
+ALTER TABLE `knowledge_documents` ADD `operation_source_etag` text;

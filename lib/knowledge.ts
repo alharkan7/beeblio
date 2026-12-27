@@ -1,10 +1,20 @@
 import path from "node:path";
-import { DocumentState, GoogleGenAI, type GroundingChunk, type UploadToFileSearchStoreOperation } from "@google/genai";
+import { DocumentState, GoogleGenAI, type GroundingChunk } from "@google/genai";
 import { and, desc, eq, lt, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { knowledgeDocuments, knowledgeQueries, knowledgeStores, projects } from "@/db/schema";
-import { acceptsKnowledgeFile, knowledgeMimeType, KNOWLEDGE_MAX_FILE_BYTES } from "@/lib/knowledge-files";
+import { knowledgeMimeType, knowledgeRejectReason, KNOWLEDGE_MAX_FILE_BYTES } from "@/lib/knowledge-files";
+import {
+  friendlyKnowledgeIndexError,
+  isMissingKnowledgeUpload,
+  isTransientKnowledgeIndexError,
+  knowledgeCustomMetadata,
+  knowledgeDocumentFilter,
+  KnowledgeUploadTerminatedError,
+  pollKnowledgeUpload,
+  restoreFileSearchOperation,
+} from "@/lib/knowledge-index";
 import {
   bibliographyKeysByFilePathFromSource,
   normalizeKnowledgeWorkspacePath,
@@ -13,6 +23,7 @@ import { PROJECT_BIBLIOGRAPHY_PATH } from "@/lib/project-bibliography";
 import { readWorkspaceFile, statWorkspaceFile, WorkspaceFileError } from "@/lib/workspace-files";
 import { appSetting } from "@/lib/app-settings";
 import { settingDefinition } from "@/lib/app-settings-registry";
+import { knowledgeHistoryPreview } from "@/lib/knowledge-history-preview";
 
 const POLL_MS = 2_000;
 const POLL_TIMEOUT_MS = 4 * 60_000;
@@ -84,11 +95,15 @@ export type KnowledgeSearchOptions = {
   onTextDelta?: (text: string) => void;
 };
 
-function google() {
+function googleApiKey() {
   // GEMINI_API_KEY is the name Google's own tools use, so it is accepted too.
   const apiKey = appSetting("GOOGLE_API_KEY") || process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("Knowledge search needs a Google Gemini API key. Add one in Settings → API Keys.");
-  return new GoogleGenAI({ apiKey });
+  return apiKey;
+}
+
+function google() {
+  return new GoogleGenAI({ apiKey: googleApiKey() });
 }
 
 function configuredModel(name: "GOOGLE_KNOWLEDGE_EMBEDDING_MODEL_ID" | "GOOGLE_KNOWLEDGE_QUERY_MODEL_ID") {
@@ -162,23 +177,40 @@ async function ensureStore(projectId: string) {
   }
 }
 
-async function waitForUpload(operation: UploadToFileSearchStoreOperation) {
-  const client = google();
+async function waitForUpload(operation: Parameters<typeof restoreFileSearchOperation>[0]) {
+  const apiKey = googleApiKey();
+  const client = new GoogleGenAI({ apiKey });
   const deadline = Date.now() + POLL_TIMEOUT_MS;
-  let current: UploadToFileSearchStoreOperation = operation;
+  let current = restoreFileSearchOperation(operation);
   while (!current.done) {
+    if (!current.name) throw new Error("Knowledge indexing finished without an operation name");
     if (Date.now() >= deadline) throw new Error("Knowledge indexing timed out; retry the file");
     await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-    current = await client.operations.get({ operation: current }) as UploadToFileSearchStoreOperation;
+    try {
+      current = await pollKnowledgeUpload(client.operations, current, apiKey, AbortSignal.timeout(Math.max(1, deadline - Date.now())));
+    } catch (error) {
+      if (isMissingKnowledgeUpload(error)) throw new KnowledgeUploadTerminatedError("The Knowledge upload expired. Retry the file.");
+      if (Date.now() >= deadline) throw new Error("Knowledge indexing timed out; retry the file");
+      if (!isTransientKnowledgeIndexError(error)) throw error;
+    }
   }
-  if (current.error) throw new Error(`Knowledge indexing failed: ${JSON.stringify(current.error)}`);
-  if (!current.response?.documentName) throw new Error("Knowledge indexing finished without a document name");
+  if (current.error) throw new KnowledgeUploadTerminatedError(`Knowledge indexing failed: ${JSON.stringify(current.error)}`);
+  if (!current.response?.documentName) throw new KnowledgeUploadTerminatedError("Knowledge indexing finished without a document name");
   const documentName = current.response.documentName;
   for (;;) {
     if (Date.now() >= deadline) throw new Error("Knowledge indexing timed out; retry the file");
-    const document = await client.fileSearchStores.documents.get({ name: documentName });
-    if (document.state === DocumentState.STATE_ACTIVE) return documentName;
-    if (document.state === DocumentState.STATE_FAILED) throw new Error("Gemini could not process this file");
+    try {
+      const document = await client.fileSearchStores.documents.get({
+        name: documentName,
+        config: { abortSignal: AbortSignal.timeout(Math.max(1, deadline - Date.now())) },
+      });
+      if (document.state === DocumentState.STATE_ACTIVE) return documentName;
+      if (document.state === DocumentState.STATE_FAILED) throw new KnowledgeUploadTerminatedError("Gemini could not process this file");
+    } catch (error) {
+      if (isMissingKnowledgeUpload(error)) throw new KnowledgeUploadTerminatedError("The indexed document is missing. Retry the file.");
+      if (Date.now() >= deadline) throw new Error("Knowledge indexing timed out; retry the file");
+      if (!isTransientKnowledgeIndexError(error)) throw error;
+    }
     await new Promise((resolve) => setTimeout(resolve, POLL_MS));
   }
 }
@@ -186,15 +218,15 @@ async function waitForUpload(operation: UploadToFileSearchStoreOperation) {
 export async function queueKnowledgeFile(userId: string, projectSlug: string, filePath: string) {
   const project = await ownedProject(userId, projectSlug);
   if (!project) throw new Error("Project not found");
-  if (!acceptsKnowledgeFile(filePath)) throw new Error("This file type is not supported by Knowledge");
+  const rejectReason = knowledgeRejectReason(filePath);
+  if (rejectReason) throw new Error(rejectReason);
   const metadata = await statWorkspaceFile(userId, projectSlug, filePath);
   if (metadata.isDir) throw new Error("Choose a file, not a folder");
   if (metadata.size > KNOWLEDGE_MAX_FILE_BYTES) throw new Error("Knowledge files must be 100 MB or smaller");
 
   const displayName = path.posix.basename(filePath);
-  const existing = await db.query.knowledgeDocuments.findFirst({
-    where: and(eq(knowledgeDocuments.projectId, project.id), eq(knowledgeDocuments.filePath, filePath)),
-  });
+  const fileCondition = and(eq(knowledgeDocuments.projectId, project.id), eq(knowledgeDocuments.filePath, filePath));
+  const existing = await db.query.knowledgeDocuments.findFirst({ where: fileCondition });
   if (existing && existing.status !== "failed" && (
     existing.status !== "ready" || existing.sourceEtag === metadata.etag
   )) {
@@ -202,9 +234,20 @@ export async function queueKnowledgeFile(userId: string, projectSlug: string, fi
   }
   const store = await ensureStore(project.id);
   const [record] = existing
-    ? await db.update(knowledgeDocuments).set({ status: "indexing", lastError: null, updatedAt: new Date() }).where(eq(knowledgeDocuments.id, existing.id)).returning()
-    : await db.insert(knowledgeDocuments).values({ projectId: project.id, storeId: store.id, filePath, displayName, sourceSizeBytes: metadata.size, status: "indexing" }).returning();
-  return { kind: "queued" as const, document: toDTO(record) };
+    ? await db.update(knowledgeDocuments)
+      .set({ status: "indexing", lastError: null, updatedAt: new Date() })
+      .where(and(
+        eq(knowledgeDocuments.id, existing.id),
+        eq(knowledgeDocuments.status, existing.status),
+        sql`${knowledgeDocuments.sourceEtag} is ${existing.sourceEtag}`,
+      )).returning()
+    : await db.insert(knowledgeDocuments)
+      .values({ projectId: project.id, storeId: store.id, filePath, displayName, sourceSizeBytes: metadata.size, status: "indexing" })
+      .onConflictDoNothing({ target: [knowledgeDocuments.projectId, knowledgeDocuments.filePath] }).returning();
+  if (record) return { kind: "queued" as const, document: toDTO(record) };
+  const current = await db.query.knowledgeDocuments.findFirst({ where: fileCondition });
+  if (!current) throw new Error("The Knowledge entry changed while queuing the file. Add it again.");
+  return { kind: "already_exists" as const, document: toDTO(current) };
 }
 
 function toDTO(row: typeof knowledgeDocuments.$inferSelect): KnowledgeDocumentDTO {
@@ -226,41 +269,64 @@ export async function processKnowledgeDocument(userId: string, projectSlug: stri
     where: and(eq(knowledgeDocuments.id, documentId), eq(knowledgeDocuments.projectId, project.id)),
   });
   if (!record || record.status !== "indexing") return;
+  const indexing = and(eq(knowledgeDocuments.id, record.id), eq(knowledgeDocuments.status, "indexing"));
   try {
     const store = await db.query.knowledgeStores.findFirst({ where: eq(knowledgeStores.id, record.storeId) });
     if (!store) throw new Error("Knowledge store not found");
-    const source = await readWorkspaceFile(userId, projectSlug, record.filePath);
+    const metadata = await statWorkspaceFile(userId, projectSlug, record.filePath);
     const mimeType = knowledgeMimeType(record.filePath);
-    if (!mimeType) throw new Error("This file type is not supported by Knowledge");
-    const operation = await google().fileSearchStores.uploadToFileSearchStore({
-      fileSearchStoreName: store.providerStoreName,
-      file: new Blob([new Uint8Array(source.content)], { type: mimeType }),
-      config: {
-        mimeType,
-        displayName: record.displayName,
-        customMetadata: [
-          { key: "beeblio_document_id", stringValue: record.id },
-          { key: "file_path", stringValue: record.filePath },
-        ],
-      },
-    });
-    await db.update(knowledgeDocuments).set({ operationName: operation.name ?? null, updatedAt: new Date() }).where(eq(knowledgeDocuments.id, record.id));
-    const documentName = await waitForUpload(operation);
-    if (record.providerDocumentName && record.providerDocumentName !== documentName) {
-      await google().fileSearchStores.documents.delete({ name: record.providerDocumentName, config: { force: true } }).catch(() => undefined);
+    if (!mimeType) throw new Error(knowledgeRejectReason(record.filePath) ?? "This file type is not supported by Knowledge.");
+    if (metadata.isDir) throw new Error("Choose a file, not a folder");
+    if (metadata.size > KNOWLEDGE_MAX_FILE_BYTES) throw new Error("Knowledge files must be 100 MB or smaller");
+
+    let sourceEtag = metadata.etag;
+    let sourceSizeBytes = metadata.size;
+    let operation: Parameters<typeof waitForUpload>[0];
+    if (record.operationName && record.operationSourceEtag === sourceEtag) {
+      operation = { name: record.operationName };
+    } else {
+      const source = await readWorkspaceFile(userId, projectSlug, record.filePath);
+      sourceEtag = source.etag;
+      sourceSizeBytes = source.content.byteLength;
+      if (sourceSizeBytes > KNOWLEDGE_MAX_FILE_BYTES) throw new Error("Knowledge files must be 100 MB or smaller");
+      operation = await google().fileSearchStores.uploadToFileSearchStore({
+        fileSearchStoreName: store.providerStoreName,
+        file: new Blob([new Uint8Array(source.content)], { type: mimeType }),
+        config: {
+          mimeType,
+          displayName: record.displayName,
+          customMetadata: knowledgeCustomMetadata(record.id, record.filePath, sourceEtag),
+        },
+      });
+      await db.update(knowledgeDocuments).set({
+        operationName: operation.name ?? null,
+        operationSourceEtag: sourceEtag,
+        updatedAt: new Date(),
+      }).where(indexing);
     }
-    await db.update(knowledgeDocuments).set({
+    const documentName = await waitForUpload(operation);
+    const [completed] = await db.update(knowledgeDocuments).set({
       providerDocumentName: documentName,
-      sourceEtag: source.etag,
-      sourceSizeBytes: source.content.byteLength,
+      sourceEtag,
+      sourceSizeBytes,
+      operationName: null,
       status: "ready",
       indexedAt: new Date(),
       lastError: null,
       updatedAt: new Date(),
-    }).where(eq(knowledgeDocuments.id, record.id));
+    }).where(indexing).returning({ id: knowledgeDocuments.id });
+    const supersededDocument = completed ? record.providerDocumentName : documentName;
+    if (supersededDocument && (!completed || supersededDocument !== documentName)) {
+      await google().fileSearchStores.documents.delete({ name: supersededDocument, config: { force: true } }).catch(() => undefined);
+    }
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Knowledge indexing failed";
-    await db.update(knowledgeDocuments).set({ status: "failed", lastError: message, updatedAt: new Date() }).where(eq(knowledgeDocuments.id, record.id));
+    const message = friendlyKnowledgeIndexError(error);
+    await db.update(knowledgeDocuments).set({
+      status: "failed",
+      lastError: message,
+      ...(error instanceof KnowledgeUploadTerminatedError ? { operationName: null, operationSourceEtag: null } : {}),
+      updatedAt: new Date(),
+    }).where(indexing);
   }
 }
 
@@ -324,8 +390,7 @@ export async function searchProjectKnowledge(
   }
   if (!ready.length) return { result: { answer: "No Knowledge files are ready to search.", citations: [] } };
   const citationKeys = await bibliographyKeysByFilePath(userId, projectSlug);
-  const ids = ready.map((row) => row.id);
-  const filter = ids.map((id) => `beeblio_document_id=\"${id}\"`).join(" OR ");
+  const filter = ready.map(knowledgeDocumentFilter).join(" OR ");
   const model = configuredModel("GOOGLE_KNOWLEDGE_QUERY_MODEL_ID");
   const request = {
     model,
@@ -390,16 +455,11 @@ export async function searchProjectKnowledge(
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function answerPreviewText(answer: string): string {
-  const collapsed = answer.replace(/\s+/g, " ").trim();
-  return collapsed.length > 180 ? `${collapsed.slice(0, 179).trimEnd()}…` : collapsed;
-}
-
 export function summarizeKnowledgeQuery(entry: KnowledgeQueryDetailDTO): KnowledgeQuerySummaryDTO {
   return {
     id: entry.id,
     query: entry.query,
-    answerPreview: answerPreviewText(entry.answer),
+    answerPreview: knowledgeHistoryPreview(entry.answer),
     citationCount: entry.citations.length,
     createdAt: entry.createdAt,
   };
@@ -474,7 +534,7 @@ export async function listKnowledgeQueries(
     items: slice.map((row) => ({
       id: row.id,
       query: row.query,
-      answerPreview: answerPreviewText(row.answerSnippet ?? ""),
+      answerPreview: knowledgeHistoryPreview(row.answerSnippet ?? ""),
       citationCount: Number(row.citationCount ?? 0),
       createdAt: row.createdAt.toISOString(),
     })),

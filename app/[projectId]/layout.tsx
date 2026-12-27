@@ -2,10 +2,14 @@ import { stat } from "node:fs/promises";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { and, eq, isNotNull } from "drizzle-orm";
 
+import { db } from "@/db";
+import { agentSessions } from "@/db/schema";
 import { UserMenu } from "@/app/_components/user-menu";
 import { getProjects } from "@/app/actions";
 import { requireUser } from "@/lib/auth/session";
+import { assistantClosedCookieName } from "@/lib/onboarding-starters";
 import {
   parseProjectSettings,
   resolveDefaultOpenFile,
@@ -77,7 +81,7 @@ export default async function ProjectLayout({
     return <MissingProjectFolder projectId={projectId} projectName={project.name} folderPath={project.folderPath} />;
   }
 
-  const [workspaceListing, initialSkills, initialKnowledgeDocuments, switcherProjects] =
+  const [workspaceListing, initialSkills, initialKnowledgeDocuments, switcherProjects, startedConversation, cookieStore] =
     await Promise.all([
       getInitialWorkspaceListing(projectId),
       // Skills seed for the Skills panel; on failure it falls back to the
@@ -85,11 +89,16 @@ export default async function ProjectLayout({
       listAgentSkills(user.id).catch(() => undefined),
       listKnowledge(user.id, projectId).catch(() => undefined),
       getProjects().catch(() => undefined),
+      db.query.agentSessions.findFirst({
+        columns: { id: true },
+        where: and(eq(agentSessions.projectId, project.id), isNotNull(agentSessions.eveSessionId)),
+      }),
+      cookies(),
     ]);
   const initialRootTree = workspaceListing.rootTree;
   
   const initialActivity = rememberedRailActivity(
-    (await cookies()).get(`beeblio:${projectId}:rail-activity`)?.value,
+    cookieStore.get(`beeblio:${projectId}:rail-activity`)?.value,
   );
 
   // Only projects the user owns have a settings row to write to; the shared
@@ -117,6 +126,8 @@ export default async function ProjectLayout({
       projectId={projectId}
       projectName={project?.name || projectId}
       initialActivity={initialActivity}
+      hasConversation={Boolean(startedConversation)}
+      assistantClosedByUser={cookieStore.get(assistantClosedCookieName(projectId))?.value === "1"}
       initialFiles={initialRootTree.entries}
       initialRootTreeChildren={initialRootTree.children}
       initialAllFiles={workspaceListing.allFiles}

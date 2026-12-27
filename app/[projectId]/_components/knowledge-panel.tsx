@@ -54,7 +54,8 @@ import {
   friendlyKnowledgeSearchError,
   type FriendlyKnowledgeError,
 } from "@/lib/knowledge-errors";
-import { acceptsKnowledgeFile, KNOWLEDGE_MAX_FILE_BYTES } from "@/lib/knowledge-files";
+import { acceptsKnowledgeFile, knowledgeRejectReason, KNOWLEDGE_MAX_FILE_BYTES } from "@/lib/knowledge-files";
+import { knowledgeHistoryPreview } from "@/lib/knowledge-history-preview";
 import { REFERENCES_DIRECTORY } from "@/lib/research-workspace";
 import { cn } from "@/lib/utils";
 import { getWorkspaceDragPaths } from "@/lib/workspace-drag";
@@ -111,12 +112,10 @@ function bytes(value: number) {
 }
 
 function summarizeDetail(entry: KnowledgeQueryDetailDTO): KnowledgeQuerySummaryDTO {
-  const collapsed = entry.answer.replace(/\s+/g, " ").trim();
-  const answerPreview = collapsed.length > 180 ? `${collapsed.slice(0, 179).trimEnd()}…` : collapsed;
   return {
     id: entry.id,
     query: entry.query,
-    answerPreview,
+    answerPreview: knowledgeHistoryPreview(entry.answer),
     citationCount: entry.citations.length,
     createdAt: entry.createdAt,
   };
@@ -554,15 +553,21 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
     setIsDragging(false);
     const workspacePaths = getWorkspaceDragPaths(event.dataTransfer);
     if (workspacePaths.length) {
-      const accepted = workspacePaths.filter((candidate) => acceptsKnowledgeFile(candidate));
-      if (accepted.length !== workspacePaths.length) toast.error("Some files were skipped", { description: "Their file type is not supported by Knowledge." });
+      const accepted = workspacePaths.filter(acceptsKnowledgeFile);
+      const rejected = workspacePaths.find((candidate) => !acceptsKnowledgeFile(candidate));
+      if (rejected) toast.error("Some files were skipped", { description: knowledgeRejectReason(rejected) });
       if (accepted.length) selectTab("knowledge");
       for (const candidate of accepted) void add(candidate);
       return;
     }
     const dropped = Array.from(event.dataTransfer.files);
     const accepted = dropped.filter((file) => acceptsKnowledgeFile(file.name) && file.size <= KNOWLEDGE_MAX_FILE_BYTES);
-    if (accepted.length !== dropped.length) toast.error("Some files were skipped", { description: "Knowledge accepts supported documents, text, code, and images up to 100 MB." });
+    if (accepted.length !== dropped.length) {
+      const unsupported = dropped.find((file) => !acceptsKnowledgeFile(file.name));
+      toast.error("Some files were skipped", {
+        description: unsupported ? knowledgeRejectReason(unsupported.name) : "Knowledge files must be 100 MB or smaller.",
+      });
+    }
     if (accepted.length) selectTab("knowledge");
     for (const file of accepted) {
       const result = await uploadWorkspaceFile(projectId, REFERENCES_DIRECTORY, file);
@@ -842,7 +847,17 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                         >
                           <p className="line-clamp-2 text-xs font-medium leading-4 text-foreground">{item.query}</p>
                           {item.answerPreview ? (
-                            <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-muted-foreground">{item.answerPreview}</p>
+                            <div className="mt-1 line-clamp-2 break-words text-[11px] leading-4 text-muted-foreground">
+                              <MessageResponse
+                                allowedElements={["p", "strong", "em", "del", "code", "br"]}
+                                unwrapDisallowed
+                                skipHtml
+                                controls={false}
+                                plugins={{}}
+                              >
+                                {item.answerPreview}
+                              </MessageResponse>
+                            </div>
                           ) : null}
                           <p className="mt-1.5 flex items-center gap-1.5 text-[10px] text-muted-foreground">
                             <span title={formatFullTimestamp(item.createdAt)}>{formatRelativeTime(item.createdAt)}</span>

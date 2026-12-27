@@ -121,6 +121,7 @@ import {
 } from "./research-artifact-browser";
 import { activities, railTourTarget, rememberRailActivity, SKILLS_RAIL_ITEM, type Activity } from "./rail-activity";
 import { WorkspaceTour } from "@/app/_components/onboarding/workspace-tour";
+import { assistantClosedCookieName, shouldOpenAssistantOnEntry } from "@/lib/onboarding-starters";
 import { ChatHistory } from "./chat-history";
 import { SkillsPanel } from "./skills-panel";
 import { ShortcutsDialog } from "./shortcuts-dialog";
@@ -138,6 +139,8 @@ interface ProjectLayoutUIProps {
   projectId: string;
   projectName: string;
   initialActivity?: Activity;
+  hasConversation: boolean;
+  assistantClosedByUser: boolean;
   initialFiles: FileEntry[];
   initialRootTreeChildren: Record<string, FileEntry[]>;
   initialAllFiles?: FileEntry[];
@@ -221,6 +224,8 @@ export function ProjectLayoutUI({
   projectId,
   projectName,
   initialActivity,
+  hasConversation,
+  assistantClosedByUser,
   initialFiles,
   initialRootTreeChildren,
   initialAllFiles,
@@ -250,9 +255,6 @@ export function ProjectLayoutUI({
   }, [projectId]);
   const pathname = usePathname();
   const router = useRouter();
-  // A conversation URL starts with its chat visible. Keep this visit's
-  // landing state stable as navigation changes within the workspace.
-  const [landedOnConversation] = useState(() => pathname.split("/").filter(Boolean).length > 1);
   const [activity, setActivity] = useState<Activity>(initialActivity ?? "literature");
   const [literatureSearchRequest, setLiteratureSearchRequest] = useState<{ query: string } | null>(null);
   const [folderRevealRequest, setFolderRevealRequest] = useState<{ path: string } | null>(null);
@@ -268,7 +270,11 @@ export function ProjectLayoutUI({
   const [navigationOpen, setNavigationOpen] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileFilesMenuOpen, setMobileFilesMenuOpen] = useState(false);
-  const [agentOpen, setAgentOpen] = useState(landedOnConversation);
+  const [agentOpen, setAgentOpen] = useState(() => shouldOpenAssistantOnEntry(
+    pathname.split("/").filter(Boolean).length > 1,
+    hasConversation,
+    assistantClosedByUser,
+  ));
   const [reviewOpen, setReviewOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -425,14 +431,13 @@ export function ProjectLayoutUI({
 
   useEffect(() => {
     if (isMobile) {
-      setAgentOpen(landedOnConversation);
       setReviewOpen(false);
       setMobileAgentHeight(Math.round(window.innerHeight * 0.72));
     } else {
       setMobileNavOpen(false);
       setMobileFilesMenuOpen(false);
     }
-  }, [isMobile, landedOnConversation]);
+  }, [isMobile]);
 
   useEffect(() => {
     if (!isMobile || !mobileNavOpen) return;
@@ -1197,6 +1202,14 @@ export function ProjectLayoutUI({
     window.dispatchEvent(new CustomEvent(AGENT_PANEL_OPENED_EVENT));
   };
 
+  const closeRightPanel = () => {
+    if (agentOpen) {
+      document.cookie = `${assistantClosedCookieName(projectId)}=1; path=/${projectId}; max-age=31536000; samesite=lax`;
+    }
+    setAgentOpen(false);
+    setReviewOpen(false);
+  };
+
   const openReviewPanel = () => {
     setReviewOpen(true);
     setAgentOpen(false);
@@ -1852,7 +1865,7 @@ export function ProjectLayoutUI({
           <button
             className="fixed inset-0 z-[55] bg-black/20"
             aria-label="Close AI panel"
-            onClick={() => { setAgentOpen(false); setReviewOpen(false); }}
+            onClick={closeRightPanel}
           />
         ) : null}
         <aside
@@ -1898,20 +1911,7 @@ export function ProjectLayoutUI({
               {reviewOpen ? <span className="flex size-8 items-center justify-center rounded-lg bg-primary/8 text-primary"><ShieldCheck className="size-4.5" /></span> : <img src="/beeblio-mark.svg" alt="" className="size-7" />}
               <span className="text-sm font-semibold tracking-[-0.02em]">{reviewOpen ? "Document Review" : "Beeblio AI"}</span>
             </div>
-            <Button size="icon-sm" variant="ghost"
-              // onClick={
-              //   AGENT_FEATURE_ENABLED
-              //     ? () => {
-              //         setAgentOpen(false);
-              //         setReviewOpen(false);
-              //       }
-              //     : () => notifyUpcomingFeature()
-              // } 
-              onClick={() => {
-                  setAgentOpen(false);
-                  setReviewOpen(false);
-                }}
-              aria-label="Hide right panel">
+            <Button size="icon-sm" variant="ghost" onClick={closeRightPanel} aria-label="Hide right panel">
               {isMobile ? <ChevronDown /> : <ChevronRight />}
             </Button>
           </div>
