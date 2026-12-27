@@ -111,6 +111,7 @@ export const knowledgeDocuments = sqliteTable(
     sourceSizeBytes: integer("source_size_bytes").notNull(),
     providerDocumentName: text("provider_document_name").unique(),
     operationName: text("operation_name"),
+    operationSourceEtag: text("operation_source_etag"),
     status: text("status").notNull().default("indexing"),
     lastError: text("last_error"),
     indexedAt: integer("indexed_at", { mode: "timestamp" }),

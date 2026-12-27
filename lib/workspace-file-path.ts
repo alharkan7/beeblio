@@ -1,3 +1,9 @@
+export function workspaceFileExtension(filePath: string): string {
+  const name = filePath.split(/[\\/]/).at(-1) ?? "";
+  const dot = name.lastIndexOf(".");
+  return dot >= 0 ? name.slice(dot + 1).toLowerCase() : "";
+}
+
 export function workspaceFilePath(value: string): string | null {
   const normalized = value.trim().replace(/\\/g, "/");
   if (!normalized.startsWith("/workspace/")) return null;

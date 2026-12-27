@@ -7,7 +7,6 @@ import type {
 import { useEveAgent } from "eve/react";
 import {
   AlertCircleIcon,
-  Pencil,
   RotateCcw,
   X,
 } from "lucide-react";
@@ -46,7 +45,14 @@ import {
 } from "@/lib/workspace-mutations";
 import { resizeImageForAgent } from "@/lib/client-image-resize";
 import { SYSTEM_SKILL_SUMMARIES } from "@/lib/skill-markdown";
-type SuggestedPrompt = { label: string; prompt: string };
+import {
+  isDatasetFile,
+  isStarterFile,
+  placeholderRange,
+  starterPromptForFile,
+  starterUploadDirectory,
+  type SuggestedPrompt,
+} from "@/lib/onboarding-starters";
 import { listAllFiles, type FileEntry } from "@/app/[projectId]/file-actions";
 import { uploadWorkspaceFile } from "@/lib/workspace-upload";
 import { listSkills, type SkillSummary } from "@/app/[projectId]/skill-actions";
@@ -64,6 +70,7 @@ import {
 } from "./agent-chat-composer";
 import { AgentMessageList } from "./agent-message-list";
 import { ConversationLoading } from "./conversation-loading";
+import { StarterTaskPanel } from "./onboarding/starter-task-panel";
 import { errorDetail } from "@/lib/error-detail";
 import { markSessionViewed } from "@/app/[projectId]/actions";
 
@@ -947,6 +954,17 @@ function AgentChatInner({
     }
   };
 
+  const prefillDraft = (text: string) => {
+    const placeholder = placeholderRange(text);
+    const start = placeholder?.start ?? text.length;
+    const end = placeholder?.end ?? text.length;
+    handleDraftChange(text, end);
+    requestAnimationFrame(() => {
+      draftInputRef.current?.focus();
+      draftInputRef.current?.setSelectionRange(start, end);
+    });
+  };
+
   const submitMessage = async (
     message: PromptInputMessage,
     overrides?: {
@@ -1226,6 +1244,69 @@ function AgentChatInner({
     return () => window.removeEventListener(ASK_AGENT_EVENT, onAsk);
   }, []);
 
+  const datasetFiles = useMemo(
+    () => workspaceFiles.filter((file) => !file.isDir && isDatasetFile(file.path)),
+    [workspaceFiles],
+  );
+  const attachedDatasets = mentionedFiles.filter((file) => !file.isDir && isDatasetFile(file.path));
+  const draftInstruction = mentionedFiles
+    .reduce((text, file) => text.replaceAll(fileMentionToken(file.path), ""), draft)
+    .trim();
+  const readyFile = draftInstruction && !placeholderRange(draftInstruction)
+    ? mentionedFiles.find((file) => file.kind === "upload" && isStarterFile(file.path))
+    : undefined;
+
+  const chooseStarterTask = (task: SuggestedPrompt) => {
+    if (!task.needs) {
+      void handleSubmit({ text: task.prompt, files: [] });
+      return;
+    }
+    if (task.needs === "details") {
+      prefillDraft([task.prompt, ...mentionedFiles.map((file) => fileMentionToken(file.path))].join(" "));
+      return;
+    }
+    if (attachedDatasets.length) {
+      prefillDraft([task.prompt, ...attachedDatasets.map((file) => fileMentionToken(file.path))].join(" "));
+    } else if (datasetFiles.length === 1) {
+      const file = datasetFiles[0];
+      prefillDraft(`${task.prompt} ${fileMentionToken(file.path)}`);
+      setMentionedFiles([{ path: file.path, kind: "mention" }]);
+    } else {
+      prefillDraft(datasetFiles.length ? `${task.prompt} @` : task.prompt);
+    }
+  };
+
+  const uploadStarterFiles = async (files: File[], prompt?: string) => {
+    if (!projectId || isUploading) return;
+    setIsUploading(true);
+    try {
+      const uploaded: FileEntry[] = [];
+      for (const file of files) {
+        const result = await uploadWorkspaceFile(projectId, starterUploadDirectory(file.name), file);
+        if (result.success) uploaded.push(result.file);
+        else toast.error(`Could not add ${file.name}`, { description: result.error });
+      }
+      if (!uploaded.length) return;
+      setDraft((current) => {
+        const instruction = current.trim() ? current : prompt ?? starterPromptForFile(uploaded[0].name);
+        const tokens = uploaded
+          .filter((file) => !containsMention(current, file.path))
+          .map((file) => fileMentionToken(file.path));
+        if (!tokens.length) return instruction;
+        const separator = /\s$/.test(instruction) ? "" : " ";
+        return `${instruction}${separator}${tokens.join(" ")}`;
+      });
+      setMentionedFiles((current) => {
+        const mentions = new Map(current.map((file) => [file.path, file]));
+        for (const file of uploaded) mentions.set(file.path, { path: file.path, kind: "upload" });
+        return [...mentions.values()];
+      });
+      window.dispatchEvent(new CustomEvent("beeblio:workspace-changed"));
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const hasManualAttachment =
     mentionedFiles.length > 0 || attachedSelections.length > 0;
   const showViewingContext = Boolean(workspace.activeFile) && !hasManualAttachment;
@@ -1287,26 +1368,17 @@ function AgentChatInner({
             <ConversationLoading />
           </div>
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 text-center">
-            <div className="mb-3 flex size-9 items-center justify-center rounded-xl border bg-card text-primary"><Pencil className="size-4" /></div>
-            <p className="text-sm font-medium">Start a Conversation</p>
-            {suggestedPrompts?.length ? (
-              <div className="mt-4 flex w-full max-w-sm flex-wrap justify-center gap-2" aria-label="Suggested questions">
-                {suggestedPrompts.map((suggestion) => (
-                  <Button
-                    key={suggestion.prompt}
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-auto min-h-8 whitespace-normal rounded-full px-3 py-1.5 text-left text-[11px] leading-4"
-                    disabled={isBusy || isResuming || isUploading}
-                    onClick={() => void handleSubmit({ text: suggestion.prompt, files: [] })}
-                  >
-                    {suggestion.label}
-                  </Button>
-                ))}
-              </div>
-            ) : null}
+          <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 py-5 text-center">
+            <StarterTaskPanel
+              suggestedPrompts={suggestedPrompts}
+              disabled={isBusy || cancellationState !== "idle"}
+              uploading={isUploading}
+              hasDataset={datasetFiles.length > 0 || attachedDatasets.length > 0}
+              readyFileName={readyFile?.path.split("/").at(-1)}
+              onChooseTask={chooseStarterTask}
+              onRunReadyTask={() => void handleSubmit({ text: draft, files: [] })}
+              onUploadFiles={uploadStarterFiles}
+            />
           </div>
         )
       ) : (

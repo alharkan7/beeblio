@@ -22,6 +22,13 @@
       "when": 1796741674861,
       "tag": "0002_heavy_jubilee",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798341105829,
+      "tag": "0003_knowledge_upload_version",
+      "breakpoints": true
     }
   ]
 }
