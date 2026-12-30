@@ -11,11 +11,11 @@ overrides:
   cross-spawn: 7.1.1
   'fast-uri@3': 3.1.9
   'glob@<14.0.6': 14.0.6
-  'minimatch@>=7 <11.0.10': 11.0.10
+  'minimatch@>=7 <11.0.25': 11.0.25
   'semver@5': 5.7.3
   'semver@6': 6.3.2
   'semver@7': 7.8.6
-  'tar@7': 8.0.2
+  'tar@>=7 <8.2.1': 8.2.1
   'undici@6': 6.29.1
   'undici@7': 7.30.1
 
