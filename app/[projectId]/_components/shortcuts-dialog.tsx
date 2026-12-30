@@ -28,52 +28,49 @@ export function ShortcutsDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-5xl">
+      <DialogContent className="gap-6 p-6 sm:max-w-5xl sm:p-8" aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>Keyboard Shortcuts</DialogTitle>
-          {/* <DialogDescription>
-            Two shortcuts do most of the heavy lifting in the workspace.
-          </DialogDescription> */}
+          <DialogTitle className="app-modal-heading">Keyboard Shortcuts</DialogTitle>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <section className="rounded-xl border bg-card/60 p-3.5">
-            <div className="flex items-center gap-3">
+        <div className="grid gap-6 md:grid-cols-3">
+          <section className="flex flex-col gap-4 border-t pt-4">
+            <div className="flex flex-col items-start gap-2.5">
               <QuickOpenKeys />
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold">Quick Open</h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                <h3 className="app-panel-title">Quick Open</h3>
+                <p className="mt-1 text-sm leading-5 text-muted-foreground">
                   Search workspace files, your reference library, or online literature from anywhere.
                 </p>
               </div>
             </div>
-            <QuickOpenDemo className="mt-3.5" />
+            <QuickOpenDemo className="mt-auto" />
           </section>
 
-          <section className="rounded-xl border bg-card/60 p-3.5">
-            <div className="flex items-center gap-3">
+          <section className="flex flex-col gap-4 border-t pt-4">
+            <div className="flex flex-col items-start gap-2.5">
               <AtKey />
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold">Inline Search &amp; Cite</h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Type @ in a document to search literature, library citations, and files — then insert them inline.
+                <h3 className="app-panel-title">Inline Search &amp; Cite</h3>
+                <p className="mt-1 text-sm leading-5 text-muted-foreground">
+                  Type @ in a document to search for and insert literature, library citations, and files.
                 </p>
               </div>
             </div>
-            <InlineSearchDemo className="mt-3.5" />
+            <InlineSearchDemo className="mt-auto" />
           </section>
 
-          <section className="rounded-xl border bg-card/60 p-3.5">
-            <div className="flex items-center gap-3">
+          <section className="flex flex-col gap-4 border-t pt-4">
+            <div className="flex flex-col items-start gap-2.5">
               <AddSelectionKeys />
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold">Add Selection to Chat</h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                <h3 className="app-panel-title">Add Selection to Chat</h3>
+                <p className="mt-1 text-sm leading-5 text-muted-foreground">
                   Select a passage in a document, then attach it as context in the agent chat.
                 </p>
               </div>
             </div>
-            <AddSelectionDemo className="mt-3.5" />
+            <AddSelectionDemo className="mt-auto" />
           </section>
         </div>
       </DialogContent>

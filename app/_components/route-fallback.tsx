@@ -16,14 +16,14 @@ export function RouteFallback({
   children?: ReactNode;
 }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-7 bg-background [background-image:radial-gradient(circle_at_12%_0%,oklch(0.91_0.035_235/0.45),transparent_27rem)] dark:[background-image:radial-gradient(circle_at_12%_0%,oklch(0.4_0.035_235/0.18),transparent_27rem)] px-6 text-foreground">
+    <main className="app-ui flex min-h-dvh flex-col items-center justify-center gap-7 px-6 py-10 text-foreground">
       <div className="flex flex-col items-center gap-2.5">
         <img src="/beeblio-mark.svg" alt="" className="size-9" />
         <span className="text-[1.15rem] font-semibold tracking-[-0.035em]">Beeblio</span>
       </div>
       <div className="flex max-w-sm flex-col items-center gap-2 text-center">
-        <h1 className="text-base font-semibold tracking-[-0.01em]">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        <h1 className="app-h2">{title}</h1>
+        <p className="text-[15px] leading-6 text-muted-foreground">{description}</p>
       </div>
       {children ? <div className="flex flex-wrap items-center justify-center gap-2">{children}</div> : null}
     </main>

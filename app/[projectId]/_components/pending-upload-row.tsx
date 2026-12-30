@@ -51,9 +51,9 @@ export function PendingUploadRow({
       <span className="shrink-0 opacity-70">{icon}</span>
       <span className="min-w-0 flex-1 truncate text-sm">{name}</span>
       {detail ? (
-        <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground/70">{detail}</span>
+        <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">{detail}</span>
       ) : null}
-      <span className="shrink-0 text-[10px] text-muted-foreground/70">Uploading…</span>
+      <span className="shrink-0 text-[11px] text-muted-foreground/70">Uploading…</span>
       <UploadProgressBar />
     </div>
   );

@@ -28,6 +28,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 import { deleteProject, editProject } from "@/app/actions";
 
 interface Project {
@@ -50,7 +51,7 @@ export function ProjectCardMenu({ project }: { project: Project }) {
         setDeleteDialogOpen(false);
       } catch (error) {
         console.error(error);
-        alert("Failed to delete project");
+        toast.error("Failed to delete project");
       }
     });
   }
@@ -67,7 +68,7 @@ export function ProjectCardMenu({ project }: { project: Project }) {
       setOpen(false);
     } catch (e) {
       console.error(e);
-      alert("Failed to update project");
+      toast.error("Failed to update project");
     } finally {
       setLoading(false);
     }
@@ -76,7 +77,7 @@ export function ProjectCardMenu({ project }: { project: Project }) {
   return (
     <>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-        <DropdownMenuTrigger aria-label={`Actions for ${project.name}`} className="-mr-2 inline-flex size-8 items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium text-muted-foreground opacity-60 outline-none transition-all hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/20 sm:opacity-0 sm:group-hover:opacity-100 sm:data-[state=open]:opacity-100">
+        <DropdownMenuTrigger aria-label={`Actions for ${project.name}`} className="-mr-2 inline-flex size-10 items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium text-muted-foreground outline-none transition-all hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/20 sm:size-9 sm:[@media(hover:hover)]:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 sm:data-[state=open]:opacity-100">
           <MoreVertical className="h-4 w-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

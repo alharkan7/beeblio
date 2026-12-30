@@ -157,7 +157,7 @@ export function BibliographyAddMenu({
             <BookPlus />
             <span>
               <span className="block">Input Manually</span>
-              {/* <span className="block text-[10px] text-muted-foreground">Enter citation details</span> */}
+              {/* <span className="block text-[11px] text-muted-foreground">Enter citation details</span> */}
             </span>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => { setManualDraft(undefined); setDoiFirst(true); setManualOpen(true); }}>
@@ -174,14 +174,14 @@ export function BibliographyAddMenu({
             <FileInput />
             <span>
               <span className="block">Import BibTeX</span>
-              {/* <span className="block text-[10px] text-muted-foreground">Merge entries from a .bib file</span> */}
+              {/* <span className="block text-[11px] text-muted-foreground">Merge entries from a .bib file</span> */}
             </span>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => paperInputRef.current?.click()}>
             <FileText />
             <span>
               <span className="block">Upload PDF</span>
-              {/* <span className="block text-[10px] text-muted-foreground">Detect and add publication metadata</span> */}
+              {/* <span className="block text-[11px] text-muted-foreground">Detect and add publication metadata</span> */}
             </span>
           </DropdownMenuItem>
         </DropdownMenuContent>

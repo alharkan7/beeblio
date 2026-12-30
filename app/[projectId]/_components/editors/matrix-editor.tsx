@@ -544,7 +544,7 @@ export function MatrixEditor({ projectId, file, sourceUrl, onSaved }: WorkspaceE
         </div>
       ) : mode === "source" ? (
         <div className="flex h-full min-h-0 flex-col">
-          <div className="flex h-8 shrink-0 items-center justify-between border-b bg-muted/50 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="flex h-8 shrink-0 items-center justify-between border-b bg-muted/50 px-3 text-[11px] font-medium text-muted-foreground">
             <span>Matrix JSON source</span>
             <span>{text.draft.split("\n").length} lines</span>
           </div>
@@ -609,7 +609,7 @@ export function MatrixEditor({ projectId, file, sourceUrl, onSaved }: WorkspaceE
           <div className="min-h-0 flex-1 overflow-auto bg-card">
             {matrix && matrix.rows.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center p-8 text-center">
-                <div className="mb-3 flex size-11 items-center justify-center rounded-xl border bg-card text-primary">
+                <div className="mb-3 flex size-8 items-center justify-center text-primary">
                   <Table2 className="size-5" />
                 </div>
                 <h3 className="text-sm font-semibold">No studies in this matrix yet</h3>
@@ -693,7 +693,7 @@ export function MatrixEditor({ projectId, file, sourceUrl, onSaved }: WorkspaceE
                             {column.kind === "derived" ? (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <span className="rounded bg-primary/10 px-1 py-0.5 text-[8px] font-semibold uppercase text-primary">bib</span>
+                                  <span className="rounded bg-primary/10 px-1 py-0.5 text-[11px] font-semibold uppercase text-primary">bib</span>
                                 </TooltipTrigger>
                                 <TooltipContent className="max-w-64 text-xs">
                                   Resolved from {PROJECT_BIBLIOGRAPHY_PATH} — editing the cell here overrides the bibliography value.
@@ -937,7 +937,7 @@ function ColumnDialog({
         </DialogHeader>
         {aiAvailable ? (
           <div
-            className="flex items-center justify-center rounded-md border bg-muted/30 p-0.5"
+            className="flex items-center justify-center rounded-full bg-muted p-0.5"
             role="tablist"
             aria-label="Column creation method"
           >
@@ -990,7 +990,7 @@ function ColumnDialog({
                 rows={3}
                 autoFocus
               />
-              <p className="text-[11px] leading-4 text-muted-foreground">
+              <p className="text-xs leading-4 text-muted-foreground">
                 Beeblio AI adds the column and fills it in for every study in the matrix.
               </p>
             </div>
@@ -1209,7 +1209,7 @@ function MatrixRowView({
             >
               {row.title}
             </button>
-            <span className="mt-0.5 flex items-center gap-1.5 text-[9px] text-muted-foreground">
+            <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <span className="truncate font-mono" title={row.citationKey}>{row.citationKey}</span>
               {showUnlinked && !row.linked ? (
                 <Tooltip>

@@ -1323,7 +1323,7 @@ function AgentChatInner({
     <main className="flex h-full flex-col overflow-hidden bg-background text-foreground">
       {errorMessage ? (
         <div className="mx-auto w-full max-w-3xl shrink-0 px-4 pt-2 sm:px-6">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm">
+          <div role="alert" className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between rounded-2xl border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm">
             <div className="flex items-start gap-3 min-w-0">
               <AlertCircleIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
               <div className="min-w-0">
@@ -1368,7 +1368,7 @@ function AgentChatInner({
             <ConversationLoading />
           </div>
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 py-5 text-center">
+          <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 py-6 text-center sm:px-6">
             <StarterTaskPanel
               suggestedPrompts={suggestedPrompts}
               disabled={isBusy || cancellationState !== "idle"}
@@ -1415,7 +1415,7 @@ function AgentChatInner({
         />
       )}
 
-      <div className="w-full shrink-0 bg-background/95 p-2 backdrop-blur-sm sm:px-2 sm:pb-2">
+      <div className="w-full shrink-0 bg-background p-3 pt-2">
         <AgentChatComposer
           draft={draft}
           draftInputRef={draftInputRef}

@@ -337,7 +337,7 @@ export function SkillsPanel({ initialSkills }: { initialSkills?: SkillSummary[] 
               title="Form view"
               aria-label="Form view"
               className={cn(
-                "rounded p-1 transition-colors disabled:opacity-40",
+                "rounded-full p-1.5 transition-colors disabled:opacity-40",
                 editor.mode === "form"
                   ? "bg-primary/10 text-primary"
                   : "text-muted-foreground hover:text-foreground",
@@ -352,7 +352,7 @@ export function SkillsPanel({ initialSkills }: { initialSkills?: SkillSummary[] 
               title="Markdown view"
               aria-label="Markdown view"
               className={cn(
-                "rounded p-1 transition-colors disabled:opacity-40",
+                "rounded-full p-1.5 transition-colors disabled:opacity-40",
                 editor.mode === "markdown"
                   ? "bg-primary/10 text-primary"
                   : "text-muted-foreground hover:text-foreground",
@@ -385,7 +385,7 @@ export function SkillsPanel({ initialSkills }: { initialSkills?: SkillSummary[] 
                   className="h-8 text-xs"
                 />
                 {/* {!editor.isNew ? (
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-[11px] text-muted-foreground">
                     Mention in chat as <code className="font-mono">/{editor.slug}</code> (renaming keeps this id)
                   </p>
                 ) : null} */}
@@ -407,7 +407,7 @@ export function SkillsPanel({ initialSkills }: { initialSkills?: SkillSummary[] 
                   placeholder="Use when reporting statistical results in APA style."
                   className="min-h-16 text-xs"
                 />
-                {/* <p className="text-[10px] text-muted-foreground">
+                {/* <p className="text-[11px] text-muted-foreground">
                   Beeblio sees this line every conversation and loads the skill when a request matches it.
                 </p> */}
               </div>
@@ -431,7 +431,7 @@ export function SkillsPanel({ initialSkills }: { initialSkills?: SkillSummary[] 
                 {editor.saving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
                 {editor.isNew ? "Create Skill" : "Save Changes"}
               </Button>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Learn more:{" "}
                 <a
                   href="https://agentskills.io/"
@@ -447,7 +447,7 @@ export function SkillsPanel({ initialSkills }: { initialSkills?: SkillSummary[] 
         ) : (
           <div className="flex min-h-0 flex-1 flex-col p-3">
             {editor.invalidReason ? (
-              <div className="mb-2 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
+              <div className="mb-2 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1.5 text-xs text-amber-700 dark:text-amber-300">
                 <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
                 <span>{editor.invalidReason} Fix it here, then save.</span>
               </div>
@@ -470,7 +470,7 @@ export function SkillsPanel({ initialSkills }: { initialSkills?: SkillSummary[] 
               {editor.saving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
               {editor.isNew ? "Create Skill" : "Save Changes"}
             </Button>
-            <p className="mt-2 text-[11px] text-muted-foreground">
+            <p className="mt-2 text-xs text-muted-foreground">
               Learn more:{" "}
               <a
                 href="https://agentskills.io/"
@@ -506,8 +506,8 @@ export function SkillsPanel({ initialSkills }: { initialSkills?: SkillSummary[] 
 
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex h-10 shrink-0 items-center gap-1 border-b px-2">
-        <span className="min-w-0 flex-1 truncate text-xs font-semibold">Agent Skills</span>
+      <div className="flex h-11 shrink-0 items-center gap-1 pl-4 pr-2">
+        <h2 className="app-panel-title min-w-0 flex-1 truncate">Agent Skills</h2>
         <Button
           variant="default"
           size="icon"
@@ -556,7 +556,7 @@ export function SkillsPanel({ initialSkills }: { initialSkills?: SkillSummary[] 
             {skills.map((skill) => (
               <div
                 key={skill.slug}
-                className="group flex w-full cursor-pointer items-start gap-2 rounded-md px-2 py-2 transition-colors hover:bg-muted/60"
+                className="group flex w-full cursor-pointer items-start gap-2 rounded-xl px-2 py-2 transition-colors hover:bg-card/70"
                 onClick={() => void openSkill(skill)}
                 role="button"
                 tabIndex={0}
@@ -574,10 +574,10 @@ export function SkillsPanel({ initialSkills }: { initialSkills?: SkillSummary[] 
                   <span className="block truncate text-sm font-medium">
                     {skill.name || skill.slug}
                   </span>
-                  <span className="mt-0.5 block text-[11px] leading-4 text-muted-foreground line-clamp-2">
+                  <span className="mt-0.5 block text-xs leading-4 text-muted-foreground line-clamp-2">
                     {skill.invalidReason ? "Invalid SKILL.md — open to fix" : skill.description}
                   </span>
-                  <span className="mt-1 block truncate font-mono text-[10px] text-muted-foreground/70">
+                  <span className="mt-1 block truncate font-mono text-[11px] text-muted-foreground/70">
                     /{skill.slug}
                   </span>
                 </div>

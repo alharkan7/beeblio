@@ -21,6 +21,8 @@ import { WelcomeDialog } from "./onboarding/welcome-dialog";
 import { START_TOUR_EVENT } from "./onboarding/workspace-tour";
 import type { ProjectSettings } from "@/lib/project-settings";
 
+const menuItemClass = "min-h-10 cursor-pointer gap-3 rounded-xl px-3 py-2 text-[15px]";
+
 /**
  * projectId is passed only by the project rail layout, so the per-project
  * settings entry appears there and not in the workspace header.
@@ -105,8 +107,8 @@ export function UserMenu({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger aria-label={missingSetup.length ? "Open workspace menu (setup incomplete)" : "Open workspace menu"} className="workspace-rail-secondary relative flex size-9 items-center justify-center gap-2 rounded-lg text-xs font-medium text-muted-foreground outline-none ring-0 transition-colors hover:bg-accent/70 hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/20">
-          <Avatar className="size-7 cursor-pointer border border-border/80 shadow-[0_2px_8px_-4px_rgb(18_35_48/0.3)] transition-transform hover:-translate-y-0.5 active:translate-y-0">
+        <DropdownMenuTrigger aria-label={missingSetup.length ? "Open workspace menu (setup incomplete)" : "Open workspace menu"} className="workspace-rail-secondary relative flex size-9 items-center justify-center gap-2 rounded-full text-xs font-medium text-muted-foreground outline-none transition-colors hover:bg-accent/70 hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring">
+          <Avatar className={projectId ? "size-7 border border-border/80" : "size-9 border border-border/80"}>
             <AvatarImage src={user.image || ""} alt={name} />
             <AvatarFallback className="bg-primary/10 text-primary">{initial}</AvatarFallback>
           </Avatar>
@@ -114,14 +116,14 @@ export function UserMenu({
           {missingSetup.length ? <span className="absolute right-1 top-1 size-2 rounded-full bg-amber-500 ring-2 ring-background" aria-hidden="true" /> : null}
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          side={isMobile && projectId ? "top" : "right"}
+          side={projectId ? (isMobile ? "top" : "right") : "bottom"}
           align={isMobile && projectId ? "start" : "end"}
           sideOffset={10}
           collisionPadding={12}
-          className="w-56 animate-in slide-in-from-top-2"
+          className="w-72 max-w-[calc(100vw-1.5rem)] p-2"
         >
           <DropdownMenuItem
-            className="cursor-pointer"
+            className={menuItemClass}
             onSelect={() => setAppSettingsOpen(true)}
           >
             <Settings className="h-4 w-4" />
@@ -130,23 +132,23 @@ export function UserMenu({
           </DropdownMenuItem>
           {projectId ? (
             <DropdownMenuItem
-              className="cursor-pointer"
+              className={menuItemClass}
               onSelect={() => setSettingsOpen(true)}
             >
               <SlidersHorizontal className="h-4 w-4" />
               <span>Project Settings</span>
             </DropdownMenuItem>
           ) : null}
-          <DropdownMenuItem className="cursor-pointer" onSelect={showTour}>
+          <DropdownMenuItem className={menuItemClass} onSelect={showTour}>
             <Compass className="h-4 w-4" />
             <span>Show Tour</span>
           </DropdownMenuItem>
-          <div className="flex min-h-10 items-center gap-2 px-2.5 py-1.5" role="group" aria-label="Theme">
-            <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+          <div className="flex min-h-11 items-center gap-3 px-3" role="group" aria-label="Theme">
+            <span className="flex min-w-0 flex-1 items-center gap-3 text-[15px]">
               <ThemeIcon className="size-4 text-muted-foreground" />
               Theme
             </span>
-            <div className="flex items-center rounded-lg bg-muted/70 p-0.5">
+            <div className="flex items-center rounded-full bg-muted p-0.5">
               {[
                 { value: "light", label: "Light", Icon: Sun },
                 { value: "dark", label: "Dark", Icon: Moon },
@@ -161,7 +163,7 @@ export function UserMenu({
                     event.stopPropagation();
                     setTheme(value);
                   }}
-                  className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-card hover:text-foreground aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm"
+                  className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-card aria-pressed:text-primary"
                 >
                   <Icon className="size-3.5" />
                 </button>
@@ -169,7 +171,7 @@ export function UserMenu({
             </div>
           </div>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
+          <DropdownMenuItem asChild className={menuItemClass}>
             <a href="https://beeblio.raihankalla.id">
               <Globe className="size-4" />
               <span>Beeblio</span>

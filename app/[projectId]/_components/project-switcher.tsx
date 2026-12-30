@@ -50,9 +50,9 @@ export function ProjectSwitcher({
     <DropdownMenu onOpenChange={(open) => { if (open) void loadProjects(); }}>
       <DropdownMenuTrigger
         aria-label="Switch project"
-        className="flex min-w-0 flex-1 items-center gap-1 rounded-md px-1.5 py-1 text-left outline-none transition-colors hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring/20"
+        className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full px-3 py-1.5 text-left outline-none transition-colors hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring/20"
       >
-        <span className="min-w-0 flex-1 truncate text-xs font-semibold">{projectName}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">{projectName}</span>
         <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" sideOffset={6} className="w-60 max-h-[min(20rem,60vh)] overflow-y-auto">
@@ -64,7 +64,7 @@ export function ProjectSwitcher({
         {projects?.map((project) => {
           const active = project.slug === projectId;
           return (
-            <DropdownMenuItem key={project.id} asChild className="text-xs">
+            <DropdownMenuItem key={project.id} asChild className="text-sm">
               <Link
                 href={`/${project.slug}`}
                 aria-current={active ? "page" : undefined}
@@ -82,7 +82,7 @@ export function ProjectSwitcher({
           <p className="px-2 py-1.5 text-xs text-muted-foreground">Projects could not be loaded.</p>
         ) : null}
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="text-xs">
+        <DropdownMenuItem asChild className="text-sm">
           <Link href="/workspace" className="cursor-pointer">
             <span className="flex size-4 shrink-0 items-center justify-center">
               <LayoutGrid className="size-4" />

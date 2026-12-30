@@ -169,13 +169,13 @@ export function DocumentReviewPanel({ projectId, filePath, content }: {
   };
 
   if (!selected) return <div className="flex h-full min-h-0 flex-col">
-    <div className="flex h-10 shrink-0 items-center border-b px-3">
+    <div className="flex min-h-10 shrink-0 items-center px-4 pb-2">
       <p className="text-xs font-medium text-muted-foreground">Choose a focused reviewer. Changes require your approval.</p>
     </div>
-    <ScrollArea className="min-h-0 flex-1"><div className="space-y-2 p-3">
-      {OPTIONS.map(({ id, title, description, icon: Icon }) => <button key={id} type="button" onClick={() => { setSelected(id); setResult(undefined); if (id === "tone") setToneSettingsOpen(true); }} className="group flex w-full items-start gap-3 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary/30 hover:bg-accent/45">
-        <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary"><Icon className="size-4.5" /></span>
-        <span><span className="block text-sm font-medium">{title}</span><span className="mt-0.5 block text-xs leading-5 text-muted-foreground">{description}</span></span>
+    <ScrollArea className="min-h-0 flex-1"><div className="divide-y px-4">
+      {OPTIONS.map(({ id, title, description, icon: Icon }) => <button key={id} type="button" onClick={() => { setSelected(id); setResult(undefined); if (id === "tone") setToneSettingsOpen(true); }} className="group flex w-full items-start gap-3 py-4 text-left transition-colors hover:text-primary">
+        <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
+        <span><span className="block text-[15px] font-medium">{title}</span><span className="mt-0.5 block text-[13px] leading-5 text-muted-foreground">{description}</span></span>
       </button>)}
     </div></ScrollArea>
   </div>;
@@ -187,7 +187,7 @@ export function DocumentReviewPanel({ projectId, filePath, content }: {
       <p className="min-w-0 flex-1 truncate text-xs font-medium">{option.title}</p>
     </div>
     <ScrollArea className="min-h-0 flex-1"><div className="space-y-3 p-3">
-      {selected === "tone" ? <div className="overflow-hidden rounded-xl border bg-muted/20">
+      {selected === "tone" ? <div className="overflow-hidden rounded-2xl border">
         <button type="button" className="flex w-full items-center justify-between gap-3 p-3 text-left transition-colors hover:bg-accent/30" onClick={() => setToneSettingsOpen((open) => !open)} aria-expanded={toneSettingsOpen}>
           <span className="text-xs font-medium">Style Preset</span>
           {toneSettingsOpen ? <ChevronUp className="size-4 text-muted-foreground" /> : <ChevronDown className="size-4 text-muted-foreground" />}
@@ -226,13 +226,13 @@ export function DocumentReviewPanel({ projectId, filePath, content }: {
         </label>
         <Textarea className="mt-2 min-h-24 text-xs" value={styleReference} onChange={(event) => setStyleReference(event.target.value)} placeholder="Paste a representative passage. Its characteristics, not its phrasing, will guide the review." /></div> : null}
       </div> : null}
-      {!canReview ? <div className="rounded-xl border border-dashed p-4 text-center"><FileSearch className="mx-auto size-5 text-muted-foreground" /><p className="mt-2 text-xs font-medium">{tooLarge ? `This document exceeds the ${MAX_REVIEW_DOCUMENT_CHARACTERS.toLocaleString()} character review limit.` : "Open a Markdown document to review it."}</p></div> : null}
+      {!canReview ? <div className="app-tint rounded-2xl p-4 text-center"><FileSearch className="mx-auto size-5 text-muted-foreground" /><p className="mt-2 text-xs font-medium">{tooLarge ? `This document exceeds the ${MAX_REVIEW_DOCUMENT_CHARACTERS.toLocaleString()} character review limit.` : "Open a Markdown document to review it."}</p></div> : null}
       {!result ? <ReviewProgress type={selected} activeStep={progressStep} running={running} /> : null}
       {result && !running ? <>
-        <div className="rounded-xl border bg-muted/20 p-3"><div className="flex items-center gap-2"><ShieldCheck className="size-4 text-primary" /><p className="text-xs font-semibold">Review Summary</p></div><p className="mt-2 text-xs leading-5 text-muted-foreground">{result.summary}</p></div>
+        <div className="app-tint rounded-2xl p-4"><div className="flex items-center gap-2"><ShieldCheck className="size-4 text-primary" /><p className="text-xs font-semibold">Review Summary</p></div><p className="mt-2 text-xs leading-5 text-muted-foreground">{result.summary}</p></div>
         {acceptedFindings.length ? <Button className="w-full" size="sm" onClick={() => propose(acceptedFindings, "commit")}>Apply {acceptedFindings.length} Accepted Change{acceptedFindings.length === 1 ? "" : "s"}</Button> : null}
         {pendingFindings.length > 1 ? <Button className="w-full" size="sm" variant="outline" onClick={() => propose(pendingFindings, "stage")}>Review and Stage {pendingFindings.length} Remaining Changes</Button> : null}
-        {acceptedFindings.length || dismissed.size ? <p className="text-center text-[11px] text-muted-foreground">{acceptedFindings.length} Accepted · {dismissed.size} Rejected · {pendingFindings.length} Pending</p> : null}
+        {acceptedFindings.length || dismissed.size ? <p className="text-center text-xs text-muted-foreground">{acceptedFindings.length} Accepted · {dismissed.size} Rejected · {pendingFindings.length} Pending</p> : null}
         <div className="space-y-2">{findings.map((finding) => {
           const accepted = reviewed.has(finding.id);
           return <FindingCard key={finding.id} finding={finding} reviewed={accepted} onDismiss={() => rejectFinding(finding)} onOpen={() => accepted || !isProposedEdit(finding) ? openAnchor(finding) : propose([finding], "stage")} onUnstage={() => setReviewed((current) => { const next = new Set(current); next.delete(finding.id); return next; })} />;
@@ -245,7 +245,7 @@ export function DocumentReviewPanel({ projectId, filePath, content }: {
 }
 
 function ReviewProgress({ type, activeStep, running }: { type: ReviewType; activeStep: number; running: boolean }) {
-  return <div className="rounded-xl border border-dashed p-4">
+  return <div className="app-tint rounded-2xl p-4">
     <div className="flex items-center gap-2">
       {running ? <Loader2 className="size-4 animate-spin text-primary" /> : <ShieldCheck className="size-4 text-primary" />}
       <p className="text-sm font-medium">{running ? "Reviewing Document…" : "What this review will do"}</p>
@@ -262,13 +262,13 @@ function ReviewProgress({ type, activeStep, running }: { type: ReviewType; activ
 
 function FindingCard({ finding, reviewed, onDismiss, onOpen, onUnstage }: { finding: ReviewFinding; reviewed: boolean; onDismiss: () => void; onOpen: () => void; onUnstage: () => void }) {
   const edit = isProposedEdit(finding);
-  return <article role="button" tabIndex={0} onClick={onOpen} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpen(); } }} className={cn("cursor-pointer rounded-xl border bg-card p-3 transition-colors hover:border-primary/35 hover:bg-accent/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", reviewed && "border-emerald-500/25 bg-emerald-500/[0.03]")}>
-    <div className="flex items-center gap-2"><SeverityIcon severity={finding.severity} /><span className="min-w-0 flex-1 text-[11px] font-medium leading-6 text-muted-foreground">{finding.category}</span><button type="button" title="Reject this finding" onClick={(event) => { event.stopPropagation(); onDismiss(); }} aria-label="Reject this finding" className="flex size-6 items-center justify-center text-muted-foreground hover:text-foreground"><X className="size-3.5" /></button></div>
+  return <article role="button" tabIndex={0} onClick={onOpen} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpen(); } }} className={cn("cursor-pointer rounded-2xl border bg-card p-4 transition-colors hover:border-primary/35 hover:bg-accent/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", reviewed && "border-emerald-500/25 bg-emerald-500/[0.03]")}>
+    <div className="flex items-center gap-2"><SeverityIcon severity={finding.severity} /><span className="min-w-0 flex-1 text-xs font-medium leading-6 text-muted-foreground">{finding.category}</span><button type="button" title="Reject this finding" onClick={(event) => { event.stopPropagation(); onDismiss(); }} aria-label="Reject this finding" className="flex size-6 items-center justify-center text-muted-foreground hover:text-foreground"><X className="size-3.5" /></button></div>
     <div className="mt-2 line-clamp-4 border-l-2 border-primary/30 pl-2 text-xs leading-5 text-muted-foreground"><ReviewMarkdown>{finding.quote}</ReviewMarkdown></div>
     <p className="mt-2 text-xs leading-5">{finding.message}</p>
     {edit ? <div className="mt-2 rounded-lg bg-emerald-500/7 p-2 text-xs leading-5"><p className="mb-1 font-medium text-emerald-700 dark:text-emerald-400">Suggestion</p><ReviewMarkdown>{finding.replacement!}</ReviewMarkdown></div> : null}
     <div className="mt-2 flex items-center justify-between gap-2">
-      {/* <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{edit ? "Click card to review edit" : "Comment · click to locate passage"}</span> */}
+      {/* <span className="text-[11px] font-medium text-muted-foreground">{edit ? "Click card to review edit" : "Comment · click to locate passage"}</span> */}
       {edit && reviewed ? <Button size="xs" variant="outline" onClick={(event) => { event.stopPropagation(); onUnstage(); }}>
         <CheckCheck />Accepted · Undo</Button> : null}
     </div>

@@ -28,10 +28,10 @@ export function SessionList({
     </div>;
   }
   if (error && sessions.length === 0) {
-    return <div className="rounded-lg border border-dashed px-3 py-5 text-center text-xs leading-5 text-muted-foreground">Couldn&apos;t load conversations. Retrying automatically.</div>;
+    return <div className="px-3 py-5 text-center text-xs leading-5 text-muted-foreground">Couldn&apos;t load conversations. Retrying automatically.</div>;
   }
   if (sessions.length === 0) {
-    return <div className="rounded-lg border border-dashed px-3 py-5 text-center text-xs leading-5 text-muted-foreground">Your analysis threads will appear here.</div>;
+    return <div className="px-3 py-5 text-center text-xs leading-5 text-muted-foreground">Your analysis threads will appear here.</div>;
   }
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -39,7 +39,7 @@ export function SessionList({
     ? sessions.filter((session) => (session.title || "New Session").toLocaleLowerCase().includes(normalizedQuery))
     : sessions;
   if (filteredSessions.length === 0) {
-    return <div className="rounded-lg border border-dashed px-3 py-5 text-center text-xs leading-5 text-muted-foreground">No conversations match &quot;{query.trim()}&quot;.</div>;
+    return <div className="px-3 py-5 text-center text-xs leading-5 text-muted-foreground">No conversations match &quot;{query.trim()}&quot;.</div>;
   }
 
   return <div className="w-0 min-w-full max-w-full overflow-hidden pr-3">

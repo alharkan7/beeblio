@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Plus, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -21,6 +22,14 @@ export function CreateProjectForm({ customTrigger }: { customTrigger?: React.Rea
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [folderPath, setFolderPath] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  function closeForm() {
+    setOpen(false);
+    setError(null);
+    setName("");
+    setFolderPath("");
+  }
 
   function applySelectedFolder(selected: string) {
     setFolderPath(selected);
@@ -32,6 +41,7 @@ export function CreateProjectForm({ customTrigger }: { customTrigger?: React.Rea
 
   async function chooseFolder() {
     setSelectingFolder(true);
+    setError(null);
     try {
       if (window.beeblioDesktop) {
         const selected = await window.beeblioDesktop.selectFolder();
@@ -43,16 +53,26 @@ export function CreateProjectForm({ customTrigger }: { customTrigger?: React.Rea
       if (response.ok && typeof result.folderPath === "string") {
         applySelectedFolder(result.folderPath);
       } else if (result.error && response.status !== 400) {
-        alert(result.error);
+        setError(result.error);
       }
+    } catch {
+      setError("Could not open the folder picker. Enter the folder path and try again.");
     } finally {
       setSelectingFolder(false);
     }
   }
-  
+
+  const nameRef = useRef<HTMLInputElement>(null);
+
+  // Fields are disabled while saving, which drops focus; give it back on failure.
+  useEffect(() => {
+    if (error && !loading && !selectingFolder) nameRef.current?.focus();
+  }, [error, loading, selectingFolder]);
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
+    setError(null);
     try {
       const formData = new FormData(e.currentTarget);
       const name = formData.get("name") as string;
@@ -68,50 +88,49 @@ export function CreateProjectForm({ customTrigger }: { customTrigger?: React.Rea
       const result = await res.json();
       
       if (res.ok && result.success && result.destinationUrl) {
-        setOpen(false);
-        window.localStorage.setItem("beeblio:workspace-rail-expanded", "false");
+        try {
+          window.localStorage.setItem("beeblio:workspace-rail-expanded", "false");
+        } catch {
+          // Navigation still works when browser storage is unavailable.
+        }
+        closeForm();
         router.push(result.destinationUrl);
       } else {
-        alert(result.error || "Failed to create project");
-        setLoading(false);
+        setError(result.error || "Could not link the project folder.");
       }
     } catch (e) {
       console.error(e);
-      alert(String(e));
+      setError("Could not link the project folder. Try again.");
+    } finally {
       setLoading(false);
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => {
-      setOpen(nextOpen);
-      if (!nextOpen) {
-        setName("");
-        setFolderPath("");
-      }
+      if (nextOpen) setOpen(true);
+      else if (!loading && !selectingFolder) closeForm();
     }}>
       <DialogTrigger asChild>
         {customTrigger ? customTrigger : (
-          <Button className="h-10 shrink-0 whitespace-nowrap shadow-sm">
+          <Button className="h-11 shrink-0 whitespace-nowrap px-5">
             <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">New</span>
-            <span className="inline sm:hidden">Project</span>
+            <span><span className="max-sm:sr-only">New </span>Project</span>
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[460px]">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:max-w-[460px] sm:p-8">
         <DialogHeader>
           <DialogTitle className="text-xl">Link Project Folder</DialogTitle>
-          {/* <DialogDescription>
-            Set up a focused space for sources, analysis, and ongoing questions.
-          </DialogDescription> */}
+          <DialogDescription>Your project files stay in the folder you choose.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={onSubmit} className="flex flex-col gap-4 py-4">
+        <form onSubmit={onSubmit} className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <label htmlFor="name" className="text-sm font-medium">
               Project Name
             </label>
             <Input
+              ref={nameRef}
               id="name"
               name="name"
               value={name}
@@ -142,26 +161,26 @@ export function CreateProjectForm({ customTrigger }: { customTrigger?: React.Rea
                 {selectingFolder ? <Loader2 className="h-4 w-4 animate-spin" /> : "Browse"}
               </Button>
             </div>
-            {/* <p className="text-xs text-muted-foreground">Files stay here. Missing research folders, references.bib, and the literature matrix are created without replacing existing files.</p> */}
           </div>
           <div className="flex flex-col gap-2">
             <label htmlFor="description" className="text-sm font-medium">
               Research Focus <span className="font-normal text-muted-foreground">(Optional)</span>
             </label>
-            <Textarea 
-              id="description" 
-              name="description" 
+            <Textarea
+              id="description"
+              name="description"
               placeholder="What question, topic, or outcome is guiding this work?"
               className="resize-none"
               rows={3}
-              disabled={loading} 
+              disabled={loading || selectingFolder}
             />
           </div>
+          {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={loading}>
+            <Button type="button" variant="outline" onClick={closeForm} disabled={loading || selectingFolder}>
               Cancel
             </Button>
-            <Button type="submit" disabled={loading}>
+            <Button type="submit" disabled={loading || selectingFolder}>
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               Link Folder
             </Button>

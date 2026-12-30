@@ -164,12 +164,12 @@ export type ToolInputProps = ComponentProps<"div"> & {
 
 export const ToolInput = ({ className, input, ...props }: ToolInputProps) => (
   <div className={cn("space-y-1.5 overflow-hidden", className)} {...props}>
-    <h4 className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.08em]">
+    <h4 className="font-medium text-[11px] text-muted-foreground">
       Parameters
     </h4>
     <div className="bg-muted/30">
       <CodeBlock
-        className="rounded-lg border-border/70 [&_code]:text-[11px] [&_pre]:p-3 [&_pre]:text-[11px] [&_pre]:leading-4"
+        className="rounded-lg border-border/70 [&_code]:text-xs [&_pre]:p-3 [&_pre]:text-xs [&_pre]:leading-4"
         code={JSON.stringify(input, null, 2)}
         language="json"
       />
@@ -188,12 +188,12 @@ export const ToolOutput = ({ className, output, errorText, label, ...props }: To
     return null;
   }
 
-  let Output = <div className="p-2 text-[11px] leading-4">{output as ReactNode}</div>;
+  let Output = <div className="p-2 text-xs leading-4">{output as ReactNode}</div>;
 
   if (typeof output === "object" && !isValidElement(output)) {
     Output = (
       <CodeBlock
-        className="rounded-lg border-border/70 [&_code]:text-[11px] [&_pre]:p-3 [&_pre]:text-[11px] [&_pre]:leading-4"
+        className="rounded-lg border-border/70 [&_code]:text-xs [&_pre]:p-3 [&_pre]:text-xs [&_pre]:leading-4"
         code={JSON.stringify(output, null, 2)}
         language="json"
       />
@@ -201,7 +201,7 @@ export const ToolOutput = ({ className, output, errorText, label, ...props }: To
   } else if (typeof output === "string") {
     Output = (
       <CodeBlock
-        className="rounded-lg border-border/70 [&_code]:text-[11px] [&_pre]:p-3 [&_pre]:text-[11px] [&_pre]:leading-4"
+        className="rounded-lg border-border/70 [&_code]:text-xs [&_pre]:p-3 [&_pre]:text-xs [&_pre]:leading-4"
         code={output}
         language="json"
       />
@@ -210,7 +210,7 @@ export const ToolOutput = ({ className, output, errorText, label, ...props }: To
 
   return (
     <div className={cn("space-y-1.5", className)} {...props}>
-      <h4 className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.08em]">
+      <h4 className="font-medium text-[11px] text-muted-foreground">
         {label ?? (errorText ? "Attempt details" : "Result")}
       </h4>
       <div

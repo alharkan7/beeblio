@@ -69,7 +69,7 @@ export function BlockCard({
   const displayName = isQuestion ? block.label : block.title;
 
   return (
-    <div className="rounded-xl border bg-card px-4 py-4 shadow-sm sm:px-6 sm:py-5">
+    <div className="rounded-2xl border bg-card px-4 py-4 sm:px-6 sm:py-5">
       {block.type === "section" ? (
         <div className="space-y-1">
           <KindBadge icon={SeparatorHorizontal} label="Section break — starts a new page" />
@@ -111,13 +111,13 @@ export function BlockCard({
       )}
 
       <div className="mt-3 flex items-center gap-2 pt-1">
-        <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/80">
+        <span className="text-[11px] font-medium text-muted-foreground/80">
           {isQuestion && questionNumber !== null ? `${questionNumber} · ` : ""}
           {typeLabel}
         </span>
         <div className="ml-auto flex items-center gap-1.5">
           {isQuestion ? (
-            <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
+            <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
               Required
               <Switch
                 checked={block.required === true}
@@ -142,7 +142,7 @@ function KindBadge({ icon: Icon, label }: { icon: typeof Heading; label: string 
   return (
     <div className="flex items-center gap-1.5 text-muted-foreground/80">
       <Icon className="size-3.5" />
-      <span className="text-[10px] font-medium uppercase tracking-wider">{label}</span>
+      <span className="text-[11px] font-medium">{label}</span>
     </div>
   );
 }

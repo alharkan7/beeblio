@@ -54,11 +54,11 @@ export function StarterTaskPanel({
 
   return (
     <div className="my-auto flex w-full max-w-xl flex-col gap-4">
-      <h2 className="text-sm font-medium">Start your first task</h2>
+      <h2 className="app-h2">Start Your First Task</h2>
       <div
         className={cn(
-          "rounded-xl border border-dashed px-4 py-4 transition-colors",
-          dragging ? "border-primary bg-primary/5" : "border-primary/25 bg-card/70",
+          "rounded-3xl border border-dashed px-5 py-6 text-center transition-colors",
+          dragging ? "border-primary! bg-primary/5" : "app-tint border-transparent!",
         )}
         onDragOver={(event) => {
           event.preventDefault();
@@ -74,11 +74,11 @@ export function StarterTaskPanel({
           takeFiles(event.dataTransfer.files);
         }}
       >
-        <div className="mx-auto mb-2 flex size-8 items-center justify-center rounded-lg border text-primary">
+        <div className="mx-auto mb-2 flex size-8 items-center justify-center text-primary">
           {uploading ? <Loader2 aria-hidden className="size-4 animate-spin" /> :
             readyFileName ? <FileCheck2 aria-hidden className="size-4" /> : <FileUp aria-hidden className="size-4" />}
         </div>
-        <p className="break-words text-xs text-muted-foreground" aria-live="polite">
+        <p className="break-words text-[13px] leading-5 text-muted-foreground" aria-live="polite">
           {uploading ? "Adding files…" : readyFileName ? `${readyFileName} is ready. You can edit the instruction below.` :
             "Drop a dataset, PDF, or Word document to fill in a first instruction."}
         </p>
@@ -99,14 +99,14 @@ export function StarterTaskPanel({
           event.currentTarget.value = "";
         }} />
       </div>
-      <div className="flex flex-wrap justify-center gap-2" aria-label="Starter tasks">
+      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Starter tasks">
         {suggestedPrompts.map((task) => (
           <Button
             key={task.prompt}
             type="button"
             size="sm"
             variant="outline"
-            className="h-auto min-h-8 whitespace-normal rounded-full px-3 py-1.5 text-left text-xs"
+            className="h-auto min-h-8 whitespace-normal rounded-full px-3.5 py-1.5 text-left text-[13px] leading-4 max-md:min-h-10"
             disabled={unavailable}
             onClick={() => {
               if (task.needs === "dataset" && !hasDataset) {

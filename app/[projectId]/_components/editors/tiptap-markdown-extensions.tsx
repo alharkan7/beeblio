@@ -737,12 +737,12 @@ function CitationDetailsPopover({ reference, citationId, open, mode, narrativeAv
       }}
     >
       <div className="flex items-center gap-1.5 px-3 pt-3">
-        <Badge variant="secondary" className="h-5 gap-1 px-1.5 text-[10px] font-medium capitalize">
+        <Badge variant="secondary" className="h-5 gap-1 px-1.5 text-[11px] font-medium capitalize">
           <TypeIcon className="size-3" />
           {reference.type || "reference"}
         </Badge>
         {citationCount !== undefined ? (
-          <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground" title={`Cited ${citationCount.toLocaleString()} times`}>
+          <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground" title={`Cited ${citationCount.toLocaleString()} times`}>
             <Quote className="size-3" />
             {citationCount.toLocaleString()}
           </span>
@@ -750,7 +750,7 @@ function CitationDetailsPopover({ reference, citationId, open, mode, narrativeAv
           <span className="h-3 w-7 animate-pulse rounded-sm bg-muted" aria-hidden />
         ) : null}
         {isOpenAccess ? (
-          <Badge variant="outline" className="ml-auto h-5 gap-1 border-emerald-500/30 px-1.5 text-[10px] text-emerald-700 dark:text-emerald-400">
+          <Badge variant="outline" className="ml-auto h-5 gap-1 border-emerald-500/30 px-1.5 text-[11px] text-emerald-700 dark:text-emerald-400">
             <LockOpen className="size-3" />
             Open
           </Badge>
@@ -758,9 +758,9 @@ function CitationDetailsPopover({ reference, citationId, open, mode, narrativeAv
       </div>
       <div className="px-3 pb-2.5 pt-2">
         <h3 className="text-xs font-semibold leading-[1.45]">{reference.title || `@${citationId}`}</h3>
-        {reference.authors ? <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-muted-foreground">{reference.authors}</p> : null}
+        {reference.authors ? <p className="mt-1 line-clamp-2 text-xs leading-4 text-muted-foreground">{reference.authors}</p> : null}
         {reference.container || reference.publisher || reference.year ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {reference.container ? (
               <span className="flex min-w-0 max-w-full items-center gap-1" title="Journal or book title">
                 {citationTypeIcon(reference.type) === Newspaper
@@ -789,11 +789,11 @@ function CitationDetailsPopover({ reference, citationId, open, mode, narrativeAv
           {/* The popover only previews the abstract; "Show more" opens the
               reference sheet (like any plain click on the popover) where the
               full text lives. */}
-          <p className="whitespace-pre-wrap text-[11px] leading-[1.5] text-foreground/80 line-clamp-4">{reference.abstract}</p>
+          <p className="whitespace-pre-wrap text-xs leading-[1.5] text-foreground/80 line-clamp-4">{reference.abstract}</p>
           {abstractIsLong && onView ? (
             <button
               type="button"
-              className="mt-1.5 flex items-center gap-0.5 text-[10px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="mt-1.5 flex items-center gap-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               onClick={() => { onView(citationId); onClose(); }}
             >
               Show more

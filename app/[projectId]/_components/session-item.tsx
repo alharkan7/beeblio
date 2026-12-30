@@ -100,7 +100,7 @@ export function SessionItem({ session, projectId, onSelect, onDeleted, onRenamed
 
   if (isEditing) {
     return (
-      <div className="flex items-center px-3 py-1 h-8 bg-primary/10 rounded-md ring-1 ring-primary/20">
+      <div className="flex items-center px-3 py-1 h-8 bg-primary/10 rounded-full ring-1 ring-primary/20">
         <input
           ref={inputRef}
           value={editValue}
@@ -125,10 +125,10 @@ export function SessionItem({ session, projectId, onSelect, onDeleted, onRenamed
         >
           <Button
             variant="ghost"
-            className="h-8 w-full min-w-0 max-w-full justify-start overflow-hidden pl-2 pr-2 text-xs font-normal text-muted-foreground transition-all hover:bg-primary/5 hover:text-primary"
+            className="h-8 w-full min-w-0 max-w-full justify-start overflow-hidden pl-3 pr-2 text-[13px] font-normal text-muted-foreground transition-all hover:bg-primary/5 hover:text-primary"
           >
             <TruncatedSessionTitle title={displayTitle} />
-            {statusLabel ? <span className="ml-auto inline-flex shrink-0 items-center gap-1 pl-1 text-[10px] font-medium transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8" aria-label={statusLabel}>
+            {statusLabel ? <span className="ml-auto inline-flex shrink-0 items-center gap-1 pl-1 text-[11px] font-medium transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8" aria-label={statusLabel}>
               <span className={`size-1.5 rounded-full ${session.runStatus === "running" ? "animate-pulse bg-blue-500" : session.runStatus === "failed" ? "bg-destructive" : session.runStatus === "needs_input" ? "bg-amber-500" : "bg-primary"}`} />
               {statusLabel}
             </span> : null}

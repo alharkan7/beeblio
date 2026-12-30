@@ -879,7 +879,7 @@ export function FileExplorer({
         onDrop={onDrop}
       >
         {/* Toolbar: sort + new folder + selection actions + search + refresh */}
-        <div className="flex h-10 shrink-0 items-center gap-1 border-b px-2">
+        <div className="flex h-10 shrink-0 items-center gap-0.5 px-2">
           <div
             className={cn(
               "flex items-center gap-1 overflow-hidden transition-[width,opacity] duration-200 ease-out",
@@ -1025,7 +1025,7 @@ export function FileExplorer({
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search all files"
                   aria-label="Search all files"
-                  className="h-7 rounded-lg pl-7 pr-2 text-xs md:text-xs"
+                  className="h-7 rounded-full pl-7 pr-2 text-xs md:text-xs"
                 />
                 {allFilesLoading ? (
                   <Loader2 className="pointer-events-none absolute right-2 top-1/2 size-3 -translate-y-1/2 animate-spin text-muted-foreground" />
@@ -1174,8 +1174,8 @@ export function FileExplorer({
               <div
                 draggable
                 className={cn(
-                  "group relative flex w-full min-w-0 max-w-full cursor-pointer items-center rounded-md px-2 py-1.5 transition-colors hover:bg-muted/60",
-                  activeFilePath === file.path && "bg-accent text-accent-foreground",
+                  "group relative flex w-full min-w-0 max-w-full cursor-pointer items-center rounded-lg px-2 py-1.5 transition-colors hover:bg-card/70",
+                  activeFilePath === file.path && "bg-(--app-select) text-accent-foreground hover:bg-(--app-select)",
                   selectedPaths.has(file.path) && "bg-primary/10 text-foreground",
                   dropTargetPath === file.path && "bg-primary/10 ring-1 ring-inset ring-primary/40",
                   draggedPaths.has(file.path) && "opacity-45",
@@ -1250,7 +1250,7 @@ export function FileExplorer({
                   {isSearching && parentDirectoryOf(file) ? (
                     <span
                       className={cn(
-                        "max-w-36 shrink-0 truncate text-[10px] text-muted-foreground",
+                        "max-w-36 shrink-0 truncate text-[11px] text-muted-foreground",
                         !multiSelectMode && "mr-7",
                       )}
                       title={parentDirectoryOf(file)}
@@ -1279,7 +1279,7 @@ export function FileExplorer({
                       key={child.path}
                       type="button"
                       className={cn(
-                        "group relative ml-5 flex min-w-0 items-center gap-2 rounded-md py-1.5 pl-3 pr-2 text-left text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground",
+                        "group relative ml-5 flex min-w-0 items-center gap-2 rounded-lg py-1.5 pl-3 pr-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-card/70 hover:text-foreground",
                         dropTargetPath === child.path && "bg-primary/10 text-primary ring-1 ring-inset ring-primary/40",
                       )}
                       onClick={() => enterFolder(child)}
@@ -1303,7 +1303,7 @@ export function FileExplorer({
             })}
 
             {isSearching && matchCount > visibleFiles.length ? (
-              <div className="flex items-center justify-center px-2 py-1.5 text-[10px] text-muted-foreground">
+              <div className="flex items-center justify-center px-2 py-1.5 text-[11px] text-muted-foreground">
                 Showing first {visibleFiles.length} of {matchCount} matches
               </div>
             ) : null}

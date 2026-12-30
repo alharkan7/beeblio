@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { FileText, Loader2, Save } from "lucide-react";
+import { FileText, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -284,26 +284,27 @@ export function ProjectSettingsDialog({
       {/* No auto-focus: the user places the cursor themselves (Radix would
           otherwise focus and select the first input, the Project Name). */}
       <DialogContent
-        className="max-h-[85vh] overflow-y-auto sm:max-w-lg"
+        className="grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-xl"
         onOpenAutoFocus={(event) => event.preventDefault()}
+        aria-describedby={undefined}
       >
-        <DialogHeader>
-          <DialogTitle>Project Settings</DialogTitle>
+        <DialogHeader className="mx-6 pb-5 pt-6 sm:mx-8 sm:pb-6 sm:pt-8">
+          <DialogTitle className="app-modal-heading">Project Settings</DialogTitle>
         </DialogHeader>
         <form
           onSubmit={(event) => {
             event.preventDefault();
             void save();
           }}
-          className="flex flex-col gap-4"
+          className="flex min-h-0 min-w-0 flex-col"
         >
-          <div role="tablist" aria-label="Project settings sections" className="grid grid-cols-3 rounded-lg bg-muted p-1">
+          <div role="tablist" aria-label="Project settings sections" className="mx-6 grid shrink-0 grid-cols-3 gap-1 border-b pb-3 sm:mx-8">
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === "general"}
               onClick={() => setActiveTab("general")}
-              className={cn("rounded-md px-2 py-1.5 text-xs font-medium transition-colors", activeTab === "general" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+              className={cn("min-h-9 rounded-full px-1.5 text-[13px] font-medium transition-[color] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:text-sm", activeTab === "general" ? "app-selected text-primary" : "text-muted-foreground hover:text-foreground")}
             >
               General
             </button>
@@ -312,7 +313,7 @@ export function ProjectSettingsDialog({
               role="tab"
               aria-selected={activeTab === "formatting"}
               onClick={() => setActiveTab("formatting")}
-              className={cn("rounded-md px-2 py-1.5 text-xs font-medium transition-colors", activeTab === "formatting" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+              className={cn("min-h-9 rounded-full px-1.5 text-[13px] font-medium transition-[color] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:text-sm", activeTab === "formatting" ? "app-selected text-primary" : "text-muted-foreground hover:text-foreground")}
             >
               Formatting
             </button>
@@ -320,386 +321,381 @@ export function ProjectSettingsDialog({
               type="button"
               role="tab"
               aria-selected={activeTab === "completion"}
-              // onClick={() => notifyUpcomingFeature("AI Completion")}
               onClick={() => setActiveTab("completion")}
-              className={cn("rounded-md px-2 py-1.5 text-xs font-medium transition-colors", activeTab === "completion" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+              className={cn("min-h-9 rounded-full px-1.5 text-[13px] font-medium transition-[color] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:text-sm", activeTab === "completion" ? "app-selected text-primary" : "text-muted-foreground hover:text-foreground")}
             >
               AI Completion
             </button>
           </div>
 
-          {activeTab === "general" ? <section role="tabpanel" className="flex flex-col gap-4" aria-label="General">
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="project-name" className="text-xs">
-                Project Name
-              </Label>
-              <Input
-                id="project-name"
-                className="h-9 text-xs md:text-xs"
-                value={name}
-                maxLength={120}
-                placeholder="e.g. Urban heat and public health"
-                required
-                disabled={saving}
-                autoComplete="off"
-                onChange={(event) => {
-                  setName(event.target.value);
-                  setError(undefined);
-                }}
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="project-description" className="text-xs">
-                Description <span className="font-normal text-muted-foreground">(Optional)</span>
-              </Label>
-              <Textarea
-                id="project-description"
-                className="resize-none text-xs"
-                rows={3}
-                maxLength={2000}
-                value={description}
-                placeholder="What question, topic, or outcome is guiding this work?"
-                disabled={saving}
-                onChange={(event) => {
-                  setDescription(event.target.value);
-                  setError(undefined);
-                }}
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="project-default-file" className="text-xs">
-                Default File
-              </Label>
-              <div className="relative">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            {activeTab === "general" ? <section role="tabpanel" className="flex flex-col gap-6 px-6 py-6 sm:px-8" aria-label="General">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="project-name" className="text-[15px]">
+                  Project Name
+                </Label>
                 <Input
-                  id="project-default-file"
-                  className="h-9 text-xs md:text-xs"
-                  value={defaultFile}
-                  placeholder="research-draft.md"
+                  id="project-name"
+                  className="h-11 text-[15px] md:text-[15px]"
+                  value={name}
+                  maxLength={120}
+                  placeholder="e.g. Urban heat and public health"
+                  required
                   disabled={saving}
                   autoComplete="off"
-                  onFocus={() => setSuggestionsOpen(true)}
-                  onBlur={() => setSuggestionsOpen(false)}
                   onChange={(event) => {
-                    setDefaultFile(event.target.value);
-                    setActiveIndex(0);
+                    setName(event.target.value);
                     setError(undefined);
                   }}
-                  onKeyDown={(event) => {
-                    if (!suggestionsOpen || matches.length === 0) return;
-                    if (event.key === "ArrowDown") {
-                      event.preventDefault();
-                      setActiveIndex((highlighted + 1) % matches.length);
-                    } else if (event.key === "ArrowUp") {
-                      event.preventDefault();
-                      setActiveIndex((highlighted - 1 + matches.length) % matches.length);
-                    } else if (event.key === "Enter") {
-                      event.preventDefault();
-                      select(matches[highlighted]);
-                    } else if (event.key === "Escape") {
-                      setSuggestionsOpen(false);
-                    }
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="project-description" className="text-[15px]">
+                  Description <span className="font-normal text-muted-foreground">(Optional)</span>
+                </Label>
+                <Textarea
+                  id="project-description"
+                  className="resize-none rounded-xl px-3.5 text-[15px] md:text-[15px] shadow-none"
+                  rows={3}
+                  maxLength={2000}
+                  value={description}
+                  placeholder="What question, topic, or outcome is guiding this work?"
+                  disabled={saving}
+                  onChange={(event) => {
+                    setDescription(event.target.value);
+                    setError(undefined);
                   }}
                 />
-                {suggestionsOpen && (suggestions === undefined || matches.length > 0) ? (
-                  <div className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border bg-popover p-1 shadow-lg">
-                    {suggestions === undefined ? (
-                      <div className="flex items-center gap-2 px-2 py-1.5 text-xs text-muted-foreground">
-                        <Loader2 className="size-3.5 animate-spin" /> Loading files…
-                      </div>
-                    ) : matches.map((path, index) => (
-                      <button
-                        key={path}
-                        type="button"
-                        data-active={index === highlighted}
-                        className={cn(
-                          "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs",
-                          index === highlighted ? "bg-accent" : "hover:bg-accent/60",
-                        )}
-                        onMouseEnter={() => setActiveIndex(index)}
-                        // Keep focus on the input so blur does not close the
-                        // popup before the click lands.
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => select(path)}
-                      >
-                        <FileText className="size-3.5 shrink-0 text-muted-foreground" />
-                        <span className="truncate">{path}</span>
-                      </button>
-                    ))}
-                  </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="project-default-file" className="text-[15px]">
+                  Default File
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="project-default-file"
+                    className="h-11 text-[15px] md:text-[15px]"
+                    value={defaultFile}
+                    placeholder="research-draft.md"
+                    disabled={saving}
+                    autoComplete="off"
+                    onFocus={() => setSuggestionsOpen(true)}
+                    onBlur={() => setSuggestionsOpen(false)}
+                    onChange={(event) => {
+                      setDefaultFile(event.target.value);
+                      setActiveIndex(0);
+                      setError(undefined);
+                    }}
+                    onKeyDown={(event) => {
+                      if (!suggestionsOpen || matches.length === 0) return;
+                      if (event.key === "ArrowDown") {
+                        event.preventDefault();
+                        setActiveIndex((highlighted + 1) % matches.length);
+                      } else if (event.key === "ArrowUp") {
+                        event.preventDefault();
+                        setActiveIndex((highlighted - 1 + matches.length) % matches.length);
+                      } else if (event.key === "Enter") {
+                        event.preventDefault();
+                        select(matches[highlighted]);
+                      } else if (event.key === "Escape") {
+                        setSuggestionsOpen(false);
+                      }
+                    }}
+                  />
+                  {suggestionsOpen && (suggestions === undefined || matches.length > 0) ? (
+                    <div className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-2xl border bg-popover p-1.5 shadow-lg">
+                      {suggestions === undefined ? (
+                        <div className="flex items-center gap-2 px-2 py-1.5 text-sm text-muted-foreground">
+                          <Loader2 className="size-3.5 animate-spin" /> Loading files…
+                        </div>
+                      ) : matches.map((path, index) => (
+                        <button
+                          key={path}
+                          type="button"
+                          data-active={index === highlighted}
+                          className={cn(
+                            "flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm",
+                            index === highlighted ? "bg-accent" : "hover:bg-accent/60",
+                          )}
+                          onMouseEnter={() => setActiveIndex(index)}
+                          // Keep focus on the input so blur does not close the
+                          // popup before the click lands.
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => select(path)}
+                        >
+                          <FileText className="size-3.5 shrink-0 text-muted-foreground" />
+                          <span className="truncate">{path}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+                {/* The empty input (placeholder only) reads as "nothing set", so
+                  spell out what a bare load opens today — the saved default
+                  until this edit is saved, the automatic pick after that. */}
+                {!defaultFile.trim() && resolvedDefaultFile ? (
+                  <p className="truncate text-sm text-muted-foreground">
+                    Currently opening: {resolvedDefaultFile}
+                  </p>
                 ) : null}
               </div>
-              {/* The empty input (placeholder only) reads as "nothing set", so
-                spell out what a bare load opens today — the saved default
-                until this edit is saved, the automatic pick after that. */}
-              {!defaultFile.trim() && resolvedDefaultFile ? (
-                <p className="truncate text-[11px] text-muted-foreground">
-                  Currently opening: {resolvedDefaultFile}
-                </p>
-              ) : null}
-            </div>
 
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <Label className="text-xs">System Skills</Label>
-                <p className="text-xs text-muted-foreground">
-                  Show Beeblio&apos;s built-in agent skills in chat slash mentions.
-                </p>
-              </div>
-              <Switch
-                checked={includeSystemSkills}
-                onCheckedChange={setIncludeSystemSkills}
-                disabled={saving}
-                aria-label="Include system skills"
-              />
-            </div>
-          </section> : null}
-
-          {activeTab === "formatting" ? <section role="tabpanel" className="flex flex-col gap-3" aria-label="Formatting">
-            {/* <div>
-              <Label className="text-xs">Document Style</Label>
-            </div> */}
-            <div className="rounded-lg border bg-muted/35 p-3">
-              <div className="mb-2 text-[0.5rem] font-medium tracking-wide text-muted-foreground uppercase">
-                Preview
-              </div>
-              <div
-                className="leading-relaxed"
-                style={{
-                  fontFamily: documentFontFamilyCss(documentDefaults.fontFamily),
-                  fontSize: documentDefaults.fontSize || "15px",
-                  lineHeight: 1.7,
-                }}
-                aria-label="Document style preview"
-              >
-                Research builds on prior evidence{" "}
-                <span className="beeblio-citation">
-                  {formatCitation(PREVIEW_REFERENCE, documentDefaults.citationStyle, 1)}
-                </span>{" "}
-                and makes each source easy to trace.
-              </div>
-            </div>
-            <div className="flex flex-col gap-2">
-              <SettingsSelect
-                label="Citation System"
-                value={documentDefaults.citationStyle}
-                options={CITATION_STYLES}
-                disabled={saving}
-                onChange={(citationStyle) => setDocumentDefaults((current) => ({ ...current, citationStyle }))}
-              />
-              <SettingsSelect
-                label="Font"
-                value={documentDefaults.fontFamily || "default"}
-                options={DOCUMENT_FONT_FAMILIES.map(([value, label]) => [value || "default", label] as const)}
-                disabled={saving}
-                onChange={(fontFamily) => setDocumentDefaults((current) => ({ ...current, fontFamily: fontFamily === "default" ? "" : fontFamily }))}
-              />
-              <SettingsSelect
-                label="Font Size"
-                value={documentDefaults.fontSize || "default"}
-                options={DOCUMENT_FONT_SIZES.map(([value, label]) => [value || "default", label] as const)}
-                disabled={saving}
-                onChange={(fontSize) => setDocumentDefaults((current) => ({ ...current, fontSize: fontSize === "default" ? "" : fontSize }))}
-              />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Style applied to new documents unless the document has its own setting.</p>
-            </div>
-          </section> : null}
-
-          {activeTab === "completion" ? <section role="tabpanel" className="flex flex-col gap-3" aria-label="AI completion">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <Label className="text-xs">Auto Completion</Label>
-                <p className="text-xs text-muted-foreground">
-                  Suggest the next sentence, with citations, as you write.
-                </p>
-              </div>
-              <Switch
-                checked={completion.enabled}
-                onCheckedChange={(enabled) => updateCompletion({ enabled })}
-                disabled={saving}
-                aria-label="Auto completion"
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <Label className="text-xs">Sources</Label>
-              <div className="divide-y rounded-lg border">
-                <div className="flex items-center justify-between gap-3 p-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium">Online Database</p>
-                    <p className="text-xs text-muted-foreground">
-                      Let Beeblio search various literature databases.
-                    </p>
-                  </div>
-                  <Switch
-                    size="sm"
-                    checked={completion.sources.literatureDb}
-                    onCheckedChange={(literatureDb) =>
-                      updateCompletion({ sources: { ...completion.sources, literatureDb } })}
-                    disabled={saving}
-                    aria-label="Literature DB source"
-                  />
+              <div className="flex items-center justify-between gap-3 border-t pt-4">
+                <div className="min-w-0">
+                  <Label className="text-[15px]">System Skills</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Show Beeblio&apos;s built-in agent skills in chat slash mentions.
+                  </p>
                 </div>
-                <div className="flex flex-col gap-2 p-3">
-                  <div className="flex items-center justify-between gap-3">
+                <Switch
+                  checked={includeSystemSkills}
+                  onCheckedChange={setIncludeSystemSkills}
+                  disabled={saving}
+                  aria-label="Include system skills"
+                />
+              </div>
+            </section> : null}
+
+            {activeTab === "formatting" ? <section role="tabpanel" className="flex flex-col gap-6 px-6 py-6 sm:px-8" aria-label="Formatting">
+              <div className="app-tint rounded-2xl p-5">
+                <div className="mb-2 text-[11px] font-medium text-muted-foreground">
+                  Preview
+                </div>
+                <div
+                  className="leading-relaxed"
+                  style={{
+                    fontFamily: documentFontFamilyCss(documentDefaults.fontFamily),
+                    fontSize: documentDefaults.fontSize || "15px",
+                    lineHeight: 1.7,
+                  }}
+                  aria-label="Document style preview"
+                >
+                  Research builds on prior evidence{" "}
+                  <span className="beeblio-citation">
+                    {formatCitation(PREVIEW_REFERENCE, documentDefaults.citationStyle, 1)}
+                  </span>{" "}
+                  and makes each source easy to trace.
+                </div>
+              </div>
+              <div className="divide-y border-y">
+                <SettingsSelect
+                  label="Citation System"
+                  value={documentDefaults.citationStyle}
+                  options={CITATION_STYLES}
+                  disabled={saving}
+                  onChange={(citationStyle) => setDocumentDefaults((current) => ({ ...current, citationStyle }))}
+                />
+                <SettingsSelect
+                  label="Font"
+                  value={documentDefaults.fontFamily || "default"}
+                  options={DOCUMENT_FONT_FAMILIES.map(([value, label]) => [value || "default", label] as const)}
+                  disabled={saving}
+                  onChange={(fontFamily) => setDocumentDefaults((current) => ({ ...current, fontFamily: fontFamily === "default" ? "" : fontFamily }))}
+                />
+                <SettingsSelect
+                  label="Font Size"
+                  value={documentDefaults.fontSize || "default"}
+                  options={DOCUMENT_FONT_SIZES.map(([value, label]) => [value || "default", label] as const)}
+                  disabled={saving}
+                  onChange={(fontSize) => setDocumentDefaults((current) => ({ ...current, fontSize: fontSize === "default" ? "" : fontSize }))}
+                />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Style applied to new documents unless the document has its own setting.</p>
+              </div>
+            </section> : null}
+
+            {activeTab === "completion" ? <section role="tabpanel" className="flex flex-col gap-6 px-6 py-6 sm:px-8" aria-label="AI completion">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <Label className="text-[15px]">Auto Completion</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Suggest the next sentence, with citations, as you write.
+                  </p>
+                </div>
+                <Switch
+                  checked={completion.enabled}
+                  onCheckedChange={(enabled) => updateCompletion({ enabled })}
+                  disabled={saving}
+                  aria-label="Auto completion"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label className="text-[15px]">Sources</Label>
+                <div className="divide-y border-y">
+                  <div className="flex items-center justify-between gap-4 py-4">
                     <div className="min-w-0">
-                      <p className="text-xs font-medium">Library</p>
-                      <p className="text-xs text-muted-foreground">
-                        Cite from your own BibTeX library.
+                      <p className="text-[15px] font-medium">Online Database</p>
+                      <p className="text-sm text-muted-foreground">
+                        Let Beeblio search various literature databases.
                       </p>
                     </div>
                     <Switch
                       size="sm"
-                      checked={completion.sources.library}
-                      onCheckedChange={(library) =>
-                        updateCompletion({ sources: { ...completion.sources, library } })}
+                      checked={completion.sources.literatureDb}
+                      onCheckedChange={(literatureDb) =>
+                        updateCompletion({ sources: { ...completion.sources, literatureDb } })}
                       disabled={saving}
-                      aria-label="Library source"
+                      aria-label="Literature DB source"
                     />
                   </div>
-                  <div className="flex items-start justify-between gap-3">
-                    <Label htmlFor="project-completion-library" className="shrink-0 text-[11px] text-muted-foreground">
-                      Library File
-                    </Label>
-                    <Select
-                      value={completion.sources.libraryPath}
-                      onValueChange={(libraryPath) =>
-                        updateCompletion({ sources: { ...completion.sources, libraryPath } })}
-                      disabled={saving || !completion.sources.library}
-                    >
-                      {/* Content-sized (base w-fit) so full .bib paths show;
-                          max-w-full keeps a very long path inside the row. */}
-                      <SelectTrigger id="project-completion-library" className="h-8 max-w-full text-xs">
-                        <SelectValue placeholder="Choose a .bib file" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {libraryOptions.map((path) => (
-                          <SelectItem key={path} value={path} className="text-xs">
-                            {path}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                  <div className="flex flex-col gap-3 py-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[15px] font-medium">Library</p>
+                        <p className="text-sm text-muted-foreground">
+                          Cite from your own BibTeX library.
+                        </p>
+                      </div>
+                      <Switch
+                        size="sm"
+                        checked={completion.sources.library}
+                        onCheckedChange={(library) =>
+                          updateCompletion({ sources: { ...completion.sources, library } })}
+                        disabled={saving}
+                        aria-label="Library source"
+                      />
+                    </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <Label htmlFor="project-completion-library" className="shrink-0 text-sm text-muted-foreground">
+                        Library File
+                      </Label>
+                      <Select
+                        value={completion.sources.libraryPath}
+                        onValueChange={(libraryPath) =>
+                          updateCompletion({ sources: { ...completion.sources, libraryPath } })}
+                        disabled={saving || !completion.sources.library}
+                      >
+                        {/* Content-sized (base w-fit) so full .bib paths show;
+                            max-w-full keeps a very long path inside the row. */}
+                        <SelectTrigger id="project-completion-library" className="h-9 max-w-full text-sm">
+                          <SelectValue placeholder="Choose a .bib file" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {libraryOptions.map((path) => (
+                            <SelectItem key={path} value={path}>
+                              {path}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex flex-col gap-2">
-              <Label className="text-xs">Filters</Label>
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-                <Label className="shrink-0 text-[11px] text-muted-foreground">Publication Year</Label>
-                <div role="group" aria-label="Publication year" className="flex items-center rounded-lg bg-muted/70 p-0.5">
-                  <FilterOption
-                    active={completion.filters.year === "all"}
-                    disabled={saving}
-                    onClick={() => setYearFilter("all")}
-                  >
-                    All Years
-                  </FilterOption>
-                  <FilterOption
-                    active={completion.filters.year === "last5"}
-                    disabled={saving}
-                    onClick={() => setYearFilter("last5")}
-                  >
-                    Last 5 Years
-                  </FilterOption>
-                  <FilterOption
-                    active={completion.filters.year === "custom"}
-                    disabled={saving}
-                    onClick={() => setYearFilter("custom")}
-                  >
-                    Custom
-                  </FilterOption>
-                </div>
-              </div>
-              {completion.filters.year === "custom" ? (
-                <div className="flex animate-in fade-in items-center justify-end gap-1.5">
-                  <Input
-                    type="number"
-                    min={1500}
-                    max={2200}
-                    className="h-8 w-20 text-xs md:text-xs"
-                    value={completion.filters.customMinYear ?? ""}
-                    placeholder="From"
-                    disabled={saving}
-                    onChange={(event) => {
-                      const parsed = Number.parseInt(event.target.value, 10);
-                      setCompletion((current) => ({
-                        ...current,
-                        filters: {
-                          ...current.filters,
-                          customMinYear: Number.isFinite(parsed) ? parsed : undefined,
-                        },
-                      }));
-                      setError(undefined);
-                    }}
-                    aria-label="Starting publication year"
-                  />
-                  <span className="text-xs text-muted-foreground">–</span>
-                  <Input
-                    type="number"
-                    min={1500}
-                    max={2200}
-                    className="h-8 w-20 text-xs md:text-xs"
-                    value={completion.filters.customMaxYear ?? ""}
-                    placeholder="To"
-                    disabled={saving}
-                    onChange={(event) => {
-                      const parsed = Number.parseInt(event.target.value, 10);
-                      setCompletion((current) => ({
-                        ...current,
-                        filters: {
-                          ...current.filters,
-                          customMaxYear: Number.isFinite(parsed) ? parsed : undefined,
-                        },
-                      }));
-                      setError(undefined);
-                    }}
-                    aria-label="Ending publication year"
-                  />
-                </div>
-              ) : null}
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-                <Label className="shrink-0 text-[11px] text-muted-foreground">Citations Count</Label>
-                <div role="group" aria-label="Citations count" className="flex items-center rounded-lg bg-muted/70 p-0.5">
-                  {COMPLETION_CITATIONS_FILTERS.map((value) => (
+              <div className="flex flex-col gap-2">
+                <Label className="text-[15px]">Filters</Label>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                  <Label className="shrink-0 text-sm text-muted-foreground">Publication Year</Label>
+                  <div role="group" aria-label="Publication year" className="flex items-center rounded-full bg-muted p-1">
                     <FilterOption
-                      key={value}
-                      active={completion.filters.citations === value}
+                      active={completion.filters.year === "all"}
                       disabled={saving}
-                      onClick={() =>
-                        updateCompletion({ filters: { ...completion.filters, citations: value } })}
+                      onClick={() => setYearFilter("all")}
                     >
-                      {value === "all" ? "All" : `${value}+`}
+                      All Years
                     </FilterOption>
-                  ))}
+                    <FilterOption
+                      active={completion.filters.year === "last5"}
+                      disabled={saving}
+                      onClick={() => setYearFilter("last5")}
+                    >
+                      Last 5 Years
+                    </FilterOption>
+                    <FilterOption
+                      active={completion.filters.year === "custom"}
+                      disabled={saving}
+                      onClick={() => setYearFilter("custom")}
+                    >
+                      Custom
+                    </FilterOption>
+                  </div>
+                </div>
+                {completion.filters.year === "custom" ? (
+                  <div className="flex animate-in fade-in items-center justify-end gap-1.5">
+                    <Input
+                      type="number"
+                      min={1500}
+                      max={2200}
+                      className="h-10 w-24 text-sm md:text-sm"
+                      value={completion.filters.customMinYear ?? ""}
+                      placeholder="From"
+                      disabled={saving}
+                      onChange={(event) => {
+                        const parsed = Number.parseInt(event.target.value, 10);
+                        setCompletion((current) => ({
+                          ...current,
+                          filters: {
+                            ...current.filters,
+                            customMinYear: Number.isFinite(parsed) ? parsed : undefined,
+                          },
+                        }));
+                        setError(undefined);
+                      }}
+                      aria-label="Starting publication year"
+                    />
+                    <span className="text-sm text-muted-foreground">–</span>
+                    <Input
+                      type="number"
+                      min={1500}
+                      max={2200}
+                      className="h-10 w-24 text-sm md:text-sm"
+                      value={completion.filters.customMaxYear ?? ""}
+                      placeholder="To"
+                      disabled={saving}
+                      onChange={(event) => {
+                        const parsed = Number.parseInt(event.target.value, 10);
+                        setCompletion((current) => ({
+                          ...current,
+                          filters: {
+                            ...current.filters,
+                            customMaxYear: Number.isFinite(parsed) ? parsed : undefined,
+                          },
+                        }));
+                        setError(undefined);
+                      }}
+                      aria-label="Ending publication year"
+                    />
+                  </div>
+                ) : null}
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                  <Label className="shrink-0 text-sm text-muted-foreground">Citations Count</Label>
+                  <div role="group" aria-label="Citations count" className="flex items-center rounded-full bg-muted p-1">
+                    {COMPLETION_CITATIONS_FILTERS.map((value) => (
+                      <FilterOption
+                        key={value}
+                        active={completion.filters.citations === value}
+                        disabled={saving}
+                        onClick={() =>
+                          updateCompletion({ filters: { ...completion.filters, citations: value } })}
+                      >
+                        {value === "all" ? "All" : `${value}+`}
+                      </FilterOption>
+                    ))}
+                  </div>
                 </div>
               </div>
-              {/* <p className="text-[11px] text-muted-foreground">
-                Filters apply to both the library and literature search results.
-              </p> */}
-            </div>
-          </section> : null}
+            </section> : null}
 
-          {error ? <p className="text-xs text-destructive">{error}</p> : null}
-          <DialogFooter>
+            {error ? <p className="px-6 pb-4 text-sm text-destructive sm:px-8" role="alert">{error}</p> : null}
+          </div>
+          <DialogFooter className="shrink-0 flex-row justify-end border-t bg-card px-6 py-4 sm:px-8">
             <Button
               type="button"
               variant="ghost"
+              size="lg"
               onClick={() => onOpenChange(false)}
               disabled={saving}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? <Loader2 className="animate-spin" /> : <Save />}
-              Save
+            <Button type="submit" size="lg" disabled={saving}>
+              {saving ? <Loader2 className="animate-spin" /> : null}
+              Save Settings
             </Button>
           </DialogFooter>
         </form>
@@ -723,15 +719,15 @@ function SettingsSelect<T extends string>({
 }) {
   const id = `project-${label.toLowerCase().replaceAll(" ", "-")}`;
   return (
-    <div className="flex items-center justify-between gap-4">
-      <Label htmlFor={id} className="text-xs">{label}</Label>
+    <div className="flex items-center justify-between gap-4 py-3">
+      <Label htmlFor={id} className="text-[15px]">{label}</Label>
       <Select value={value} onValueChange={(next) => onChange(next as T)} disabled={disabled}>
-        <SelectTrigger id={id} className="!h-8 w-52 max-w-[60%] bg-card px-2.5 py-1.5 text-xs shadow-none">
+        <SelectTrigger id={id} className="!h-10 w-56 max-w-[60%] bg-card px-4 text-sm shadow-none">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {options.map(([option, optionLabel]) => (
-            <SelectItem key={option} value={option} className="text-xs">{optionLabel}</SelectItem>
+            <SelectItem key={option} value={option}>{optionLabel}</SelectItem>
           ))}
         </SelectContent>
       </Select>
@@ -760,7 +756,7 @@ function FilterOption({
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className="flex items-center whitespace-nowrap rounded-md px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-card hover:text-foreground aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm disabled:pointer-events-none disabled:opacity-50"
+      className="flex items-center min-h-8 whitespace-nowrap rounded-full px-3 text-[13px] text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-card aria-pressed:text-primary disabled:pointer-events-none disabled:opacity-50"
     >
       {children}
     </button>

@@ -2,6 +2,8 @@ import { formatStorageBytes } from "../storage-meter";
 import { cn } from "@/lib/utils";
 import type { EditorSkeletonKind } from "./types";
 
+const canvasKinds: readonly EditorSkeletonKind[] = ["prose", "page", "image", "media", "notebook", "form"];
+
 /**
  * Loading placeholder shaped like the editor that is about to mount, so the
  * wait communicates what is coming instead of a generic spinner. The kind is
@@ -29,7 +31,7 @@ export function EditorSkeleton({
     : undefined);
 
   return (
-    <div className="editor-skeleton flex h-full min-h-0 flex-col overflow-hidden">
+    <div className={cn("editor-skeleton flex h-full min-h-0 flex-col overflow-hidden", canvasKinds.includes(kind) && "file-canvas")}>
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-6">
         {kind === "prose" ? <ProseSkeleton /> : null}
         {kind === "code" ? <CodeSkeleton /> : null}

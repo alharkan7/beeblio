@@ -668,7 +668,7 @@ export function AskBeeblio({
     return (
       <button
         type="button"
-        className="beeblio-ask-pop fixed z-50 flex h-8 items-center gap-1.5 rounded-lg border bg-popover px-2 text-left text-xs text-popover-foreground shadow-lg hover:bg-accent"
+        className="beeblio-ask-pop fixed z-50 flex h-8 items-center gap-1.5 rounded-full border bg-popover px-3 text-left text-xs text-popover-foreground shadow-lg hover:bg-accent"
         style={{ left, top, width: menuWidth }}
         onMouseDown={(event) => event.preventDefault()}
         onClick={sendSlashCommand}
@@ -676,7 +676,7 @@ export function AskBeeblio({
       >
         <PencilSparkles className="size-3.5 shrink-0 text-primary" />
         <span className="min-w-0 flex-1 truncate">Ask Beeblio</span>
-        <kbd className="rounded border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground">Enter</kbd>
+        <kbd className="rounded border bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground">Enter</kbd>
       </button>
     );
   }
@@ -692,7 +692,7 @@ export function AskBeeblio({
   if (mode === "sent") {
     return (
       <div
-        className="beeblio-ask-pop fixed z-40 flex h-8 items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-card px-2.5 text-xs font-medium text-emerald-700 shadow-md dark:text-emerald-400"
+        className="beeblio-ask-pop fixed z-40 flex h-8 items-center gap-1.5 rounded-full border border-emerald-500/30 bg-card px-2.5 text-xs font-medium text-emerald-700 shadow-md dark:text-emerald-400"
         style={{ top: anchor.top, right: anchor.right }}
         contentEditable={false}
       >
@@ -707,13 +707,13 @@ export function AskBeeblio({
       return (
         <button
           type="button"
-          className="beeblio-ask-pop fixed z-30 flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
+          className="beeblio-ask-pop fixed z-30 flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
           style={{ top: anchor.top, right: anchor.right }}
           onMouseDown={(event) => event.preventDefault()}
           onClick={(event) => openBox(event.currentTarget.getBoundingClientRect())}
           title="Ask Beeblio"
         >
-          <kbd className="flex size-4 items-center justify-center rounded border bg-background/70 font-sans text-[10px] leading-none shadow-sm">/</kbd>
+          <kbd className="flex size-4 items-center justify-center rounded border bg-background/70 font-sans text-[11px] leading-none shadow-sm">/</kbd>
           Ask
         </button>
       );
@@ -726,7 +726,7 @@ export function AskBeeblio({
     const isTextSelection = trigger.kind === "selection";
     return (
       <div
-        className="beeblio-ask-pop fixed z-40 flex flex-col overflow-hidden rounded-lg border bg-card text-xs font-medium text-foreground shadow-md"
+        className="beeblio-ask-pop fixed z-40 flex flex-col overflow-hidden rounded-2xl border bg-card text-xs font-medium text-foreground shadow-md"
         style={{ top: anchor.top, right: anchor.right, width: isTextSelection ? SELECTION_MENU_WIDTH : undefined }}
         contentEditable={false}
       >
@@ -772,7 +772,7 @@ export function AskBeeblio({
       ref={boxRef}
       role="dialog"
       aria-label="Ask Beeblio"
-      className="beeblio-ask-pop fixed z-50 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg"
+      className="beeblio-ask-pop fixed z-50 rounded-2xl border bg-popover p-3 text-popover-foreground shadow-lg"
       style={{ top: anchor.top, right: anchor.right, width: BOX_WIDTH }}
       onMouseDown={keepSelection}
       contentEditable={false}
@@ -811,7 +811,7 @@ export function AskBeeblio({
             <button
               key={action.label}
               type="button"
-              className="rounded-full border px-2 py-0.5 text-[11px] transition-colors hover:bg-accent"
+              className="rounded-full border px-2 py-0.5 text-xs transition-colors hover:bg-accent"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => submit(action.prompt)}
             >
