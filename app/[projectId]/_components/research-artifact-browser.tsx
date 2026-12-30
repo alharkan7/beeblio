@@ -432,19 +432,17 @@ export function ResearchArtifactBrowser({
       }}
       onDrop={handleDrop}
     >
-      <div className="shrink-0 border-b bg-card/55 p-3">
+      <div className="shrink-0 px-4 pt-3 pb-3">
         <div className="flex items-start gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <ViewIcon className="size-4" />
-          </span>
+          <ViewIcon aria-hidden="true" className="mt-0.5 size-[18px] shrink-0 text-primary" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold">{details.title}</h2>
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] tabular-nums text-muted-foreground" aria-live="polite">
+              <h2 className="app-panel-title">{details.title}</h2>
+              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground" aria-live="polite">
                 {allViewFiles.length}
               </span>
             </div>
-            <p className="mt-0.5 truncate text-[11px] text-muted-foreground" title={details.description}>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground" title={details.description}>
               {details.description}
             </p>
           </div>
@@ -468,7 +466,7 @@ export function ResearchArtifactBrowser({
               onChange={(event) => setQuery(event.target.value)}
               placeholder={`Search ${details.title}…`}
               aria-label={`Search ${details.title}`}
-              className="h-8 rounded-lg pl-8 text-xs md:text-xs"
+              className="h-9 rounded-full pl-8 text-[13px] md:text-[13px]"
             />
           </div>
           {uploadConfig ? (
@@ -532,7 +530,7 @@ export function ResearchArtifactBrowser({
           ) : null}
         </div>
         {loadError ? (
-          <p className="mt-2 text-[10px] text-destructive" role="status">
+          <p className="mt-2 text-[11px] text-destructive" role="status">
             Couldn&apos;t refresh this view. Showing the last available files.
           </p>
         ) : null}
@@ -541,7 +539,7 @@ export function ResearchArtifactBrowser({
       <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
         {pendingForView.length > 0 ? (
           <section className="mb-3" aria-label="Uploads in progress">
-            <p className="mb-1.5 px-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="mb-1.5 px-1 text-[11px] font-medium text-muted-foreground">
               Uploading
             </p>
             <div className="overflow-hidden rounded-xl border border-dashed">
@@ -591,7 +589,7 @@ export function ResearchArtifactBrowser({
           <div>
             <Plus className="mx-auto size-6 text-primary" />
             <p className="mt-2 text-xs font-semibold text-primary">Drop files into {details.title}</p>
-            <p className="mt-1 max-w-52 text-[10px] leading-4 text-muted-foreground">{uploadConfig?.formats || "PDF papers and BibTeX (.bib) files"}</p>
+            <p className="mt-1 max-w-52 text-[11px] leading-4 text-muted-foreground">{uploadConfig?.formats || "PDF papers and BibTeX (.bib) files"}</p>
           </div>
         </div>
       ) : null}
@@ -713,7 +711,7 @@ function ReferencesList({
       <MatricesGroup matrices={matrices} projectId={projectId} activeFilePath={activeFilePath} onOpenFile={onOpenFile} />
       {others.length ? matrices.length ? (
         <section>
-          <p className="mb-1.5 px-1 pt-2 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="mb-1.5 px-1 pt-2 text-[11px] font-medium text-muted-foreground">
             References
           </p>
           <div className="space-y-1">
@@ -769,8 +767,8 @@ function ReferenceRow({
       <button
         type="button"
         className={cn(
-          "flex w-full items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-border hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          activeFilePath === file.path && "border-primary/25 bg-accent",
+          "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          activeFilePath === file.path && "app-selected",
         )}
         onClick={() => onOpenFile(file)}
         onDoubleClick={() => onOpenFile(file, true)}
@@ -779,25 +777,20 @@ function ReferenceRow({
       >
         <span
           className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-            isCanonical
-              ? "bg-amber-500/10 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400"
-              : extension === "pdf"
-                ? "bg-red-500/10 text-red-500"
-              : "bg-primary/10 text-primary",
+            "flex size-5 shrink-0 items-center justify-center text-primary",
           )}
         >
           <ReferenceIcon className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs font-medium">{file.name}</span>
-          <span className="block truncate text-[10px] text-muted-foreground" title={file.path}>
+          <span className="block truncate text-[13px] font-medium">{file.name}</span>
+          <span className="block truncate text-[11px] text-muted-foreground" title={file.path}>
             {relativePath(file.path, REFERENCES_DIRECTORY)}
           </span>
         </span>
         <span
           className={cn(
-            "flex shrink-0 flex-col items-end gap-0.5 text-[9px] text-muted-foreground transition-transform",
+            "flex shrink-0 flex-col items-end gap-0.5 text-[11px] text-muted-foreground transition-transform",
             !isCanonical && "group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8",
           )}
         >
@@ -825,7 +818,7 @@ function MatricesGroup({
   if (matrices.length === 0) return null;
   return (
     <section>
-      <p className="mb-1.5 px-1 pt-2 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <p className="mb-1.5 px-1 pt-2 text-[11px] font-medium text-muted-foreground">
         Matrices
       </p>
       <div className="space-y-1">
@@ -834,23 +827,23 @@ function MatricesGroup({
             <button
               type="button"
               className={cn(
-                "flex w-full items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-border hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                activeFilePath === matrix.path && "border-primary/25 bg-accent",
+                "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                activeFilePath === matrix.path && "app-selected",
               )}
               onClick={() => onOpenFile(matrix)}
               onDoubleClick={() => onOpenFile(matrix, true)}
               onPointerEnter={() => warmArtifact(projectId, matrix)}
               onFocus={() => warmArtifact(projectId, matrix)}
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <span className="flex size-5 shrink-0 items-center justify-center text-primary">
                 <Table2 className="size-4" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-medium">{matrix.name}</span>
-                <span className="block truncate text-[10px] text-muted-foreground" title={matrix.path}>{matrix.path}</span>
+                <span className="block truncate text-[13px] font-medium">{matrix.name}</span>
+                <span className="block truncate text-[11px] text-muted-foreground" title={matrix.path}>{matrix.path}</span>
               </span>
               {matrix.path === DEFAULT_MATRIX_PATH ? (
-                <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-primary transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8">
+                <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8">
                   Default
                 </span>
               ) : null}
@@ -886,54 +879,54 @@ function FormsGroup({
 
   return (
     <section>
-      <p className="mb-1.5 px-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <p className="mb-1.5 px-1 text-[11px] font-medium text-muted-foreground">
         Forms
       </p>
       <div className="space-y-2">
       {forms.map((form) => {
         const responses = byPath.get(responsesPathFor(form.path));
         return (
-          <div key={form.path} className="overflow-hidden rounded-xl border bg-card">
+          <div key={form.path} className="overflow-hidden rounded-xl">
             <div className="group relative">
               <button
                 type="button"
                 className={cn(
-                  "flex w-full items-center gap-2.5 px-2.5 py-2 pr-10 text-left transition-colors hover:bg-muted/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                  activeFilePath === form.path && "bg-accent",
+                  "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 pr-10 text-left transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  activeFilePath === form.path && "app-selected",
                 )}
                 onClick={() => onOpenFile(form)}
                 onDoubleClick={() => onOpenFile(form, true)}
                 onPointerEnter={() => warmArtifact(projectId, form)}
                 onFocus={() => warmArtifact(projectId, form)}
               >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-300">
+                <span className="flex size-5 shrink-0 items-center justify-center text-primary">
                   <ClipboardList className="size-4" />
                 </span>
-                  <span className="min-w-0 flex-1 truncate text-xs font-medium">{form.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{form.name}</span>
                 </button>
                 <ArtifactActions projectId={projectId} file={form} />
             </div>
               {responses ? (
-                <div className="group relative border-t">
+                <div className="group relative pl-4">
                   <button
                     type="button"
                     className={cn(
-                      "flex w-full items-center gap-2.5 bg-muted/25 py-1.5 pl-4 pr-2.5 text-left transition-colors hover:bg-muted/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                      activeFilePath === responses.path && "bg-accent",
+                      "flex w-full items-center gap-2.5 rounded-xl py-1.5 pl-4 pr-2.5 text-left transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                      activeFilePath === responses.path && "app-selected",
                     )}
                     onClick={() => onOpenFile(responses)}
                     onDoubleClick={() => onOpenFile(responses, true)}
                     onPointerEnter={() => warmArtifact(projectId, responses)}
                     onFocus={() => warmArtifact(projectId, responses)}
                   >
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                  <span className="flex size-5 shrink-0 items-center justify-center text-primary">
                     <FileSpreadsheet className="size-3.5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-medium">{responses.name}</span>
-                    <span className="block truncate text-[10px] text-muted-foreground">Collected Responses</span>
+                    <span className="block truncate text-[13px] font-medium">{responses.name}</span>
+                    <span className="block truncate text-[11px] text-muted-foreground">Collected Responses</span>
                   </span>
-                  <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8">
+                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8">
                     {formatBytes(responses.size)}
                   </span>
                 </button>
@@ -944,26 +937,26 @@ function FormsGroup({
         );
       })}
         {orphanResponses.map((responses) => (
-          <div key={responses.path} className="group relative overflow-hidden rounded-xl border bg-card">
+          <div key={responses.path} className="group relative overflow-hidden rounded-xl">
             <button
               type="button"
               className={cn(
-                "flex w-full items-center gap-2.5 px-2.5 py-2 text-left transition-colors hover:bg-muted/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                activeFilePath === responses.path && "bg-accent",
+                "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                activeFilePath === responses.path && "app-selected",
               )}
               onClick={() => onOpenFile(responses)}
               onDoubleClick={() => onOpenFile(responses, true)}
               onPointerEnter={() => warmArtifact(projectId, responses)}
               onFocus={() => warmArtifact(projectId, responses)}
             >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+            <span className="flex size-5 shrink-0 items-center justify-center text-primary">
               <FileSpreadsheet className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs font-medium">{responses.name}</span>
-              <span className="block truncate text-[10px] text-muted-foreground">Collected Responses</span>
+              <span className="block truncate text-[13px] font-medium">{responses.name}</span>
+              <span className="block truncate text-[11px] text-muted-foreground">Collected Responses</span>
             </span>
-            <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8">
+            <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8">
               {formatBytes(responses.size)}
             </span>
           </button>
@@ -988,19 +981,19 @@ function DataList({
     <div className="space-y-4">
       {datasets.length > 0 ? (
         <section>
-          <p className="mb-1.5 px-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="mb-1.5 px-1 text-[11px] font-medium text-muted-foreground">
             Datasets
           </p>
-          <div className="overflow-hidden rounded-xl border bg-card">
+          <div className="overflow-hidden rounded-xl">
             {datasets.map((file) => {
               const extension = extensionOf(file.name);
               return (
-                <div key={file.path} className="group relative border-b last:border-b-0">
+                <div key={file.path} className="group relative">
                   <button
                     type="button"
                     className={cn(
-                      "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2.5 py-2 text-left hover:bg-muted/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                      activeFilePath === file.path && "bg-accent",
+                      "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                      activeFilePath === file.path && "app-selected",
                     )}
                     onClick={() => onOpenFile(file)}
                     onDoubleClick={() => onOpenFile(file, true)}
@@ -1008,10 +1001,10 @@ function DataList({
                     onFocus={() => warmArtifact(projectId, file)}
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"><DataFileIcon extension={extension} name={file.name} /></span>
-                      <span className="min-w-0 truncate text-xs font-medium">{file.name}</span>
+                      <span className="flex size-5 shrink-0 items-center justify-center text-primary"><DataFileIcon extension={extension} name={file.name} /></span>
+                      <span className="min-w-0 truncate text-[13px] font-medium">{file.name}</span>
                     </span>
-                    <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8">{formatBytes(file.size)}</span>
+                    <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8">{formatBytes(file.size)}</span>
                   </button>
                   <ArtifactActions projectId={projectId} file={file} />
                 </div>
@@ -1032,15 +1025,15 @@ function AnalysisList({ files, projectId, activeFilePath, onOpenFile }: Artifact
         const extension = extensionOf(file.name);
         return (
           <div key={file.path} className="group relative">
-          <button type="button" className={cn("flex w-full items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-border hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", activeFilePath === file.path && "border-primary/25 bg-accent")} onClick={() => onOpenFile(file)} onDoubleClick={() => onOpenFile(file, true)} onPointerEnter={() => warmArtifact(projectId, file)} onFocus={() => warmArtifact(projectId, file)}>
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300">
+          <button type="button" className={cn("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", activeFilePath === file.path && "app-selected")} onClick={() => onOpenFile(file)} onDoubleClick={() => onOpenFile(file, true)} onPointerEnter={() => warmArtifact(projectId, file)} onFocus={() => warmArtifact(projectId, file)}>
+            <span className="flex size-5 shrink-0 items-center justify-center text-primary">
               <AnalysisFileIcon extension={extension} name={file.name} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs font-medium">{file.name}</span>
-              <span className="block text-[10px] tabular-nums text-muted-foreground">{formatBytes(file.size)}</span>
+              <span className="block truncate text-[13px] font-medium">{file.name}</span>
+              <span className="block text-[11px] tabular-nums text-muted-foreground">{formatBytes(file.size)}</span>
             </span>
-            <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[9px] font-semibold uppercase text-muted-foreground transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8">
+            <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[11px] font-semibold uppercase text-muted-foreground transition-transform group-focus-within:-translate-x-8 [@media(hover:hover)]:group-hover:-translate-x-8 [@media(hover:none)]:-translate-x-8">
               {extension || "file"}
             </span>
           </button><ArtifactActions projectId={projectId} file={file} />
@@ -1061,20 +1054,20 @@ function ReportsList({ files, projectId, activeFilePath, onOpenFile }: ArtifactL
           <button
             type="button"
             className={cn(
-              "flex w-full items-stretch overflow-hidden rounded-xl border bg-card pr-9 text-left shadow-[0_4px_14px_-12px_rgb(18_35_48/0.5)] transition-[border-color,transform] hover:-translate-y-0.5 hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              activeFilePath === file.path && "border-primary/40 ring-1 ring-primary/15",
+              "flex w-full items-stretch overflow-hidden rounded-xl pr-9 text-left transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              activeFilePath === file.path && "app-selected",
             )}
             onClick={() => onOpenFile(file)}
             onDoubleClick={() => onOpenFile(file, true)}
             onPointerEnter={() => warmArtifact(projectId, file)}
             onFocus={() => warmArtifact(projectId, file)}
           >
-            <span className="flex w-10 shrink-0 items-center justify-center border-r bg-amber-500/8 text-amber-700 dark:text-amber-300">
+            <span className="flex w-9 shrink-0 items-center justify-center text-primary">
               <FileText className="size-4" />
             </span>
             <span className="min-w-0 flex-1 px-2.5 py-2.5">
-              <span className="block truncate text-xs font-medium">{file.name}</span>
-              <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[10px] text-muted-foreground">
+              <span className="block truncate text-[13px] font-medium">{file.name}</span>
+              <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
                 <span className="shrink-0 uppercase">{extension || "file"}</span>
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums">{formatBytes(file.size)}</span>
@@ -1104,8 +1097,8 @@ function FigureGrid({
             type="button"
             draggable
             className={cn(
-              "group w-full min-w-0 max-w-full overflow-hidden rounded-xl border bg-card text-left transition-[border-color,transform,box-shadow] hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              activeFilePath === file.path && "border-primary/50 ring-1 ring-primary/20",
+              "group w-full min-w-0 max-w-full overflow-hidden rounded-xl bg-card/60 text-left transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              activeFilePath === file.path && "app-selected ring-2 ring-primary/40",
             )}
             aria-label={`Open ${file.name}`}
             onClick={() => onOpenFile(file)}
@@ -1116,8 +1109,8 @@ function FigureGrid({
           >
             <FigureThumbnail projectId={projectId} file={file} extension={extension} />
             <span className="block min-w-0 border-t px-2 py-2">
-              <span className="block max-w-full truncate pr-8 text-[11px] font-medium" title={file.name}>{file.name}</span>
-              <span className="mt-0.5 flex min-w-0 items-center gap-1 text-[9px] text-muted-foreground">
+              <span className="block max-w-full truncate pr-8 text-xs font-medium" title={file.name}>{file.name}</span>
+              <span className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
                 <span className="shrink-0">{figureLocation(file.path)}</span>
                 <span aria-hidden="true">·</span>
                 <span className="min-w-0 truncate uppercase">{extension}</span>
@@ -1169,7 +1162,7 @@ function FigureThumbnail({
           tabIndex={-1}
           className="pointer-events-none h-[200%] w-[200%] origin-top-left scale-50 border-0 bg-white"
         />
-        <span className="absolute right-1.5 bottom-1.5 rounded bg-background/90 px-1.5 py-0.5 text-[8px] font-semibold uppercase text-foreground shadow-sm">
+        <span className="absolute right-1.5 bottom-1.5 rounded bg-background/90 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-foreground shadow-sm">
           HTML
         </span>
       </span>
@@ -1179,7 +1172,7 @@ function FigureThumbnail({
   return (
     <span className="flex aspect-[4/3] flex-col items-center justify-center gap-2 bg-primary/5 text-muted-foreground">
       <FileJson className="size-7 text-primary/75" />
-      <span className="text-[9px] font-semibold uppercase tracking-wider">
+      <span className="text-[11px] font-medium">
         Chart spec
       </span>
     </span>
@@ -1245,7 +1238,7 @@ function MermaidThumbnail({ projectId, file }: { projectId: string; file: FileEn
       {failed
         ? <BarChart3 className="size-7 text-primary/75" />
         : <Loader2 className="size-5 animate-spin text-primary/65" />}
-      <span className="text-[9px] font-semibold uppercase tracking-wider">
+      <span className="text-[11px] font-medium">
         {failed ? "Preview unavailable" : "Rendering diagram"}
       </span>
     </span>
@@ -1267,7 +1260,7 @@ function EmptyState({
         <Icon className="size-4" />
       </span>
       <p className="mt-3 text-xs font-medium">{title}</p>
-      <p className="mt-1 max-w-52 text-[11px] leading-5 text-muted-foreground">{description}</p>
+      <p className="mt-1 max-w-52 text-xs leading-5 text-muted-foreground">{description}</p>
     </div>
   );
 }

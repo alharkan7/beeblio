@@ -73,7 +73,7 @@ export function ShareFileControls({ projectId, filePath }: { projectId: string; 
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
+      <div className="flex items-center justify-between gap-2 app-tint rounded-2xl p-4">
         <div className="flex items-center gap-3">
           <Globe className="size-5 text-muted-foreground" />
           <div>

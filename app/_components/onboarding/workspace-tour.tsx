@@ -15,7 +15,7 @@ export const START_TOUR_EVENT = "beeblio:start-tour";
 /** Lets the workspace finish laying out (panels animate open) before measuring. */
 const START_DELAY_MS = 700;
 const SPOTLIGHT_PADDING = 6;
-/** The card's width (w-80) plus its gap to the target; less room than this on a side means the card goes elsewhere. */
+/** Card width plus room for the spotlight and viewport padding. */
 const CARD_SPACE = 320 + 24;
 
 type Rect = { top: number; left: number; width: number; height: number };
@@ -149,31 +149,31 @@ export function WorkspaceTour() {
           side={chooseSide(rect, step.side ?? "bottom")}
           sideOffset={SPOTLIGHT_PADDING + 8}
           collisionPadding={12}
-          className="z-[91] w-[min(20rem,calc(100vw-24px))] p-4"
+          className="app-tour-card z-[91] max-h-[var(--radix-popover-content-available-height)] w-[min(20rem,calc(100vw-24px))] overflow-y-auto p-5"
           aria-labelledby="beeblio-tour-title"
           aria-describedby="beeblio-tour-body"
           onInteractOutside={(event) => event.preventDefault()}
           onEscapeKeyDown={() => finish("skipped")}
         >
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-[11px] font-medium text-muted-foreground" aria-live="polite">{position + 1} of {visibleSteps.length}</p>
-            <button type="button" onClick={() => finish("skipped")} className="-mt-1 -mr-1 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="End the tour">
-              <X className="size-3.5" />
-            </button>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs tabular-nums text-muted-foreground" aria-label={`Step ${position + 1} of ${visibleSteps.length}`} aria-live="polite">{position + 1} of {visibleSteps.length}</p>
+            <Button type="button" variant="ghost" size="icon-sm" onClick={() => finish("skipped")} className="-my-1 -mr-1 text-muted-foreground max-md:size-10" aria-label="End the tour">
+              <X className="size-4" />
+            </Button>
           </div>
-          <h2 id="beeblio-tour-title" className="mt-1 text-sm font-semibold tracking-[-0.01em]">{step.title}</h2>
-          <p id="beeblio-tour-body" className="mt-1 text-xs leading-relaxed text-muted-foreground">{body}</p>
-          <div className="mt-4 flex items-center justify-between gap-2">
-            <Button type="button" variant="link" size="sm" className="h-8 px-0 text-xs text-muted-foreground" onClick={() => finish("skipped")}>
+          <h2 id="beeblio-tour-title" className="mt-2 text-xl font-medium tracking-[-0.02em]">{step.title}</h2>
+          <p id="beeblio-tour-body" className="mt-1.5 text-sm leading-5 text-muted-foreground">{body}</p>
+          <div className="mt-4 flex items-center justify-between gap-2 border-t pt-3">
+            <Button type="button" variant="ghost" size="sm" className="h-9 px-2 text-muted-foreground max-md:h-10" onClick={() => finish("skipped")}>
               Skip Tour
             </Button>
             <div className="flex items-center gap-1.5">
               {position > 0 ? (
-                <Button type="button" variant="outline" size="sm" className="h-8 text-xs" onClick={() => move(-1)}>
+                <Button type="button" variant="outline" size="sm" className="h-9 max-md:h-10" onClick={() => move(-1)}>
                   <ArrowLeft className="size-3.5" />Back
                 </Button>
               ) : null}
-              <Button type="button" size="sm" className="h-8 text-xs" onClick={() => (isLast ? finish("done") : move(1))} autoFocus>
+              <Button type="button" size="sm" className="h-9 max-md:h-10" onClick={() => (isLast ? finish("done") : move(1))} autoFocus>
                 {isLast ? "Done" : <>Next<ArrowRight className="size-3.5" /></>}
               </Button>
             </div>
@@ -190,8 +190,10 @@ function targetsOf(step: TourStep): HTMLElement[] {
 }
 
 function resolveTarget(step: TourStep): { target: string; elements: HTMLElement[] } | undefined {
+  // On mobile, a tour launched from the open drawer should point to its controls.
+  const scope = document.querySelector('[data-tour-scope="workspace-navigation"][data-state="open"]') ?? document;
   for (const target of step.targets) {
-    const elements = [...document.querySelectorAll<HTMLElement>(`[data-tour="${target}"]`)].filter(isOnScreen);
+    const elements = [...scope.querySelectorAll<HTMLElement>(`[data-tour="${target}"]`)].filter(isOnScreen);
     if (elements.length) return { target, elements };
   }
   return undefined;
@@ -199,7 +201,10 @@ function resolveTarget(step: TourStep): { target: string; elements: HTMLElement[
 
 function isOnScreen(element: HTMLElement): boolean {
   const box = element.getBoundingClientRect();
-  return box.width > 0 && box.height > 0 && box.bottom > 0 && box.right > 0 && box.top < window.innerHeight && box.left < window.innerWidth;
+  const strip = element.closest(".mobile-activity-strip")?.getBoundingClientRect();
+  const left = Math.max(0, strip?.left ?? 0);
+  const right = Math.min(window.innerWidth, strip?.right ?? window.innerWidth);
+  return box.width > 0 && box.height > 0 && box.bottom > 0 && box.right > left && box.top < window.innerHeight && box.left < right;
 }
 
 /** The first step from `from` in `by`'s direction that has something on screen. */
@@ -230,7 +235,7 @@ function chooseSide(rect: Rect, preferred: Side): Side {
     top: rect.top,
     bottom: window.innerHeight - (rect.top + rect.height),
   };
-  const needed = (side: Side) => (side === "left" || side === "right" ? CARD_SPACE : 220);
+  const needed = (side: Side) => (side === "left" || side === "right" ? CARD_SPACE : 256);
   if (room[preferred] >= needed(preferred)) return preferred;
   const fitting = (["bottom", "top", "right", "left"] as const).filter((side) => room[side] >= needed(side));
   return fitting[0] ?? (room.bottom >= room.top ? "bottom" : "top");

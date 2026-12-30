@@ -1097,13 +1097,13 @@ export function MarkdownTiptapEditor({
           className="min-h-0 flex-1 resize-none bg-card p-4 font-mono text-[13px] leading-6 text-foreground outline-none sm:p-6"
         />
       ) : (
-        <div className="relative min-h-0 flex-1 bg-muted/60">
+        <div className="file-canvas relative min-h-0 flex-1">
           <div ref={visualScrollerRef} className="h-full overflow-auto px-1 py-2 sm:px-4 sm:py-6">
             <CitationContext.Provider value={{ references: referenceMap, style: citationStyle, order: citationOrder, loading: !referencesLoaded, onEditReference: publicView.shareId ? undefined : openReferenceEditor, onViewReference: publicView.shareId ? undefined : openReferenceViewer, fetchMetrics: publicView.shareId ? undefined : fetchLiteratureMetrics }}>
               <div
                 className={cn(
                   "beeblio-tiptap-document-surface relative transition-[box-shadow]",
-                  workspaceFigureDragOver && "ring-2 ring-primary ring-offset-2 ring-offset-muted",
+                  workspaceFigureDragOver && "ring-2 ring-primary ring-offset-2 ring-offset-[var(--file-canvas)]",
                 )}
                 style={{
                   fontFamily: documentFontFamilyCss(documentDefaults.fontFamily),

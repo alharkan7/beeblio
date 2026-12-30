@@ -168,7 +168,7 @@ export function FormBuilderEditor({ projectId, file, sourceUrl, onSaved }: Works
         <Icon className="mt-0.5" />
         <span className="flex min-w-0 flex-col">
           <span className="text-sm">{BLOCK_TYPE_META[type].label}</span>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {BLOCK_TYPE_META[type].description}
           </span>
         </span>
@@ -265,7 +265,7 @@ export function FormBuilderEditor({ projectId, file, sourceUrl, onSaved }: Works
           <SourceCodeEditor value={text.draft} extension="html" onChange={text.setDraft} />
         </div>
       ) : mode === "preview" ? (
-        <div className="h-full min-h-0 overflow-auto bg-background p-4">
+        <div className="file-canvas h-full min-h-0 overflow-auto p-4">
           <iframe
             title={`Preview of ${file.name}`}
             sandbox="allow-scripts allow-forms allow-popups"
@@ -274,9 +274,9 @@ export function FormBuilderEditor({ projectId, file, sourceUrl, onSaved }: Works
           />
         </div>
       ) : definition ? (
-        <div className="h-full min-h-0 overflow-y-auto bg-background">
+        <div className="file-canvas h-full min-h-0 overflow-y-auto">
           <div className="mx-auto w-full max-w-[760px] space-y-3.5 px-4 pb-16 pt-6">
-            <div className="rounded-xl border bg-card px-4 py-4 shadow-sm sm:px-6 sm:py-5">
+            <div className="rounded-2xl border bg-card px-4 py-4 sm:px-6 sm:py-5">
               <Input
                 value={definition.title}
                 onChange={(event) =>
@@ -353,7 +353,7 @@ export function FormBuilderEditor({ projectId, file, sourceUrl, onSaved }: Works
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
               <Brand href="/" />
-              <p className="max-w-xs text-right text-[11px] leading-5 text-muted-foreground">
+              <p className="max-w-xs text-right text-xs leading-5 text-muted-foreground">
                 Share this file to collect responses.
               </p>
             </div>
@@ -361,7 +361,7 @@ export function FormBuilderEditor({ projectId, file, sourceUrl, onSaved }: Works
         </div>
       ) : (
         <div className="flex h-full items-center justify-center p-6">
-          <div className="max-w-md rounded-xl border bg-card p-6 text-center shadow-sm">
+          <div className="max-w-md rounded-2xl border bg-card p-6 text-center">
             <p className="text-sm font-medium">This form file could not be opened in the builder</p>
             <p className="mt-1 text-xs text-muted-foreground">{definitionError}</p>
             <Button size="sm" variant="outline" className="mt-3" onClick={() => setMode("source")}>

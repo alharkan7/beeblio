@@ -158,9 +158,9 @@ export function AgentChatComposer({
           id="workspace-mention-list"
           role="listbox"
           aria-label="Workspace files and folders"
-          className="absolute bottom-full left-0 z-50 mb-2 w-full overflow-hidden rounded-lg border bg-popover p-1 shadow-lg"
+          className="absolute bottom-full left-0 z-50 mb-2 w-full overflow-hidden rounded-2xl border bg-popover p-1.5 shadow-lg"
         >
-          <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="px-2 py-1 text-xs font-medium text-muted-foreground">
             Files &amp; folders
           </div>
           {mentionResults.length ? (
@@ -172,7 +172,7 @@ export function AgentChatComposer({
                 key={file.path}
                 type="button"
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs hover:bg-accent",
+                  "flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] hover:bg-accent",
                   index === activeMentionIndex && "bg-accent text-accent-foreground",
                 )}
                 onMouseEnter={() => onActiveMentionIndexChange(index)}
@@ -186,7 +186,7 @@ export function AgentChatComposer({
                 )}
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{file.name}</span>
-                  <span className="block truncate text-[10px] text-muted-foreground">
+                  <span className="block truncate text-xs text-muted-foreground">
                     {file.isDir ? `${file.path}/` : file.path}
                   </span>
                 </span>
@@ -205,11 +205,11 @@ export function AgentChatComposer({
           id="skill-mention-list"
           role="listbox"
           aria-label="Available skills"
-          className="absolute bottom-full left-0 z-50 mb-2 max-h-80 w-full overflow-y-auto rounded-lg border bg-popover p-1 shadow-lg"
+          className="absolute bottom-full left-0 z-50 mb-2 max-h-80 w-full overflow-y-auto rounded-2xl border bg-popover p-1.5 shadow-lg"
         >
           {groupedSkillResults.custom.length ? (
             <>
-              <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="px-2 py-1 text-xs font-medium text-muted-foreground">
                 Custom Skills
               </div>
               {groupedSkillResults.custom.map((skill, index) => (
@@ -228,7 +228,7 @@ export function AgentChatComposer({
             <>
               <div
                 className={cn(
-                  "px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground",
+                  "px-2 py-1 text-xs font-medium text-muted-foreground",
                   groupedSkillResults.custom.length && "mt-1 border-t pt-2",
                 )}
               >
@@ -254,7 +254,7 @@ export function AgentChatComposer({
               No matching skills
             </p>
           ) : null}
-          <p className="border-t px-2 pb-1 pt-2 text-[10px] text-muted-foreground">
+          <p className="border-t px-2 pb-1 pt-2 text-xs text-muted-foreground">
             Create agent skills in the Skills panel
           </p>
         </div>
@@ -268,24 +268,50 @@ export function AgentChatComposer({
         onChange={(event) => void onUpload(event.currentTarget.files)}
       />
       {heldMessage ? (
-        <div className="mb-2 flex items-start gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2.5">
+        <div className="app-tint mb-2 flex items-start gap-2.5 rounded-2xl px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 break-words text-xs">{heldMessage.text || "Follow-up with attached context"}</p>
             {heldMessage.fileCount + heldMessage.skillCount + heldMessage.selectionCount > 0 ? (
-              <p className="mt-1 text-[10px] text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {heldMessage.fileCount} files · {heldMessage.skillCount} skills · {heldMessage.selectionCount} selections
               </p>
             ) : null}
           </div>
-          <button type="button" aria-label="Edit held message" title="Edit" onClick={onHeldEdit} className="rounded-md p-1.5 text-muted-foreground hover:bg-accent"><Pencil className="size-3.5" /></button>
-          <button type="button" aria-label="Discard held message" title="Discard" onClick={onHeldDiscard} className="rounded-md p-1.5 text-muted-foreground hover:bg-accent"><X className="size-3.5" /></button>
-          <button type="button" disabled={heldDisabled} onClick={onHeldSubmit} className="inline-flex items-center gap-1 self-start rounded-md bg-primary px-2.5 py-1.5 text-[11px] font-medium text-primary-foreground disabled:opacity-50"><ArrowUp className="size-3" />{heldSteerAvailable ? "Steer" : "Send"}</button>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              aria-label="Edit held message"
+              title="Edit"
+              onClick={onHeldEdit}
+              className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <Pencil className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Discard held message"
+              title="Discard"
+              onClick={onHeldDiscard}
+              className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <X className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              disabled={heldDisabled}
+              onClick={onHeldSubmit}
+              className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
+            >
+              <ArrowUp className="size-3" />
+              {heldSteerAvailable ? "Steer" : "Send"}
+            </button>
+          </div>
         </div>
       ) : null}
       <PromptInput
         data-tour="composer"
         accept="application/x-beeblio-workspace-upload"
-        className="rounded-xl border-border bg-card shadow-sm"
+        className="rounded-3xl border-border bg-card shadow-none"
         onDrop={(event) => {
           if (!event.dataTransfer.files.length) return;
           event.preventDefault();
@@ -294,7 +320,7 @@ export function AgentChatComposer({
         onSubmit={onSubmit}
       >
         {hasVisibleContext ? (
-          <PromptInputHeader className="border-b px-2.5 py-2">
+          <PromptInputHeader className="px-3 pt-3 pb-0">
             {showViewingContext && activeFilePath ? (
               <ContextChip label={activeFilePath} prefix="Viewing" />
             ) : null}
@@ -334,6 +360,7 @@ export function AgentChatComposer({
           inputRef={draftInputRef}
           mentions={mentionedFiles}
           skillMentions={mentionedSkills}
+          aria-label="Message Beeblio AI"
           className="min-h-20 text-sm md:text-sm"
           placeholder="Use @file to attach context or /skill to run a skill"
           aria-activedescendant={
@@ -421,6 +448,8 @@ export function AgentChatComposer({
               <TooltipTrigger asChild>
                 <PromptInputButton
                   type="button"
+                  aria-label={isUploading ? "Uploading files" : "Upload and mention files"}
+                  className="max-md:size-10"
                   disabled={isUploading}
                   onClick={() => uploadInputRef.current?.click()}
                 >
@@ -439,14 +468,14 @@ export function AgentChatComposer({
                 type="button"
                 aria-keyshortcuts="Control+L Meta+L"
                 onClick={onAddWorkspaceSelection}
-                className="flex items-center gap-1 rounded-md bg-primary/10 px-2 py-1 text-[11px] font-medium text-primary hover:bg-primary/15"
+                className="flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/15"
                 title={`Add selection to context (${selectionShortcutLabel})`}
               >
                 <Quote className="size-3" />
                 Add Selection
                 <kbd
                   aria-hidden="true"
-                  className="ml-1 flex items-center gap-0.5 text-[11px] font-medium leading-none opacity-70"
+                  className="ml-1 flex items-center gap-0.5 text-xs font-medium leading-none opacity-70"
                 >
                   {selectionShortcutLabel === "⌘ L" ? (
                     <>
@@ -462,11 +491,25 @@ export function AgentChatComposer({
           </PromptInputTools>
           {canSteer && (draft.trim().length > 0 || mentionedFiles.length > 0 || attachedSelections.length > 0) ? (
             <>
-              <PromptInputButton aria-label="Stop response" className="absolute right-12 bottom-2.5" onClick={onStop} type="button" variant="outline"><Square className="size-3 fill-current" /></PromptInputButton>
-              <PromptInputSubmit aria-label="Hold follow-up" disabled={submitDisabled} status="ready" />
+              <PromptInputButton
+                aria-label="Stop response"
+                className="absolute right-12 bottom-2.5 max-md:right-14 max-md:size-10"
+                onClick={onStop}
+                type="button"
+                variant="outline"
+              >
+                <Square className="size-3 fill-current" />
+              </PromptInputButton>
+              <PromptInputSubmit className="max-md:size-10" aria-label="Hold follow-up" disabled={submitDisabled} status="ready" />
             </>
           ) : (
-            <PromptInputSubmit disabled={submitDisabled} onStop={onStop} status={submitStatus} />
+            <PromptInputSubmit
+              className="max-md:size-10"
+              aria-label={submitStatus === "submitted" || submitStatus === "streaming" ? "Stop response" : "Send message"}
+              disabled={submitDisabled}
+              onStop={onStop}
+              status={submitStatus}
+            />
           )}
         </PromptInputFooter>
       </PromptInput>
@@ -494,7 +537,7 @@ function SkillOption({
       aria-selected={active}
       type="button"
       className={cn(
-        "flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs hover:bg-accent",
+        "flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] hover:bg-accent",
         active && "bg-accent text-accent-foreground",
       )}
       onMouseEnter={() => onActivate(index)}
@@ -522,45 +565,46 @@ function ContextChip({
   onOpen?: () => void;
   onRemove?: () => void;
 }) {
-  return (
-    <span
-      className={cn(
-        "flex max-w-full items-center gap-1 rounded-md border bg-muted/60 px-1.5 py-1 text-[10px] text-muted-foreground",
-        onOpen && "cursor-pointer transition-colors hover:border-primary/35 hover:bg-muted",
-      )}
-      onClick={onOpen}
-      onKeyDown={
-        onOpen
-          ? (event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onOpen();
-              }
-            }
-          : undefined
-      }
-      role={onOpen ? "button" : undefined}
-      tabIndex={onOpen ? 0 : undefined}
-    >
+  const content = (
+    <>
       {prefix ? (
-        <span className="font-medium text-foreground">{prefix}</span>
+        <span className="shrink-0 font-medium text-foreground">{prefix}</span>
       ) : isDir ? (
         <Folder className="size-3 shrink-0 text-blue-500" />
       ) : (
         <FileIcon className="size-3 shrink-0" />
       )}
       <span className="max-w-52 truncate font-mono">{label}</span>
+    </>
+  );
+
+  return (
+    <span
+      className={cn(
+        "flex min-h-7 max-w-full items-center rounded-full bg-muted px-1 text-xs text-muted-foreground",
+        onOpen && "transition-colors hover:border-primary/35 hover:bg-muted",
+      )}
+    >
+      {onOpen ? (
+        <button
+          type="button"
+          aria-label={`Open ${label}`}
+          className="flex min-h-7 min-w-0 items-center gap-1 rounded-md px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={onOpen}
+        >
+          {content}
+        </button>
+      ) : (
+        <span className="flex min-w-0 items-center gap-1 px-1.5">{content}</span>
+      )}
       {onRemove ? (
         <button
           type="button"
           aria-label={`Remove ${label}`}
-          className="rounded p-0.5 hover:bg-muted"
-          onClick={(event) => {
-            event.stopPropagation();
-            onRemove();
-          }}
+          className="-ml-1 flex size-7 shrink-0 items-center justify-center rounded-md hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={onRemove}
         >
-          <X className="size-2.5" />
+          <X className="size-3" />
         </button>
       ) : null}
     </span>

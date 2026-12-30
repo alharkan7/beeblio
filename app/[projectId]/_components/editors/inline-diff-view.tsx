@@ -174,7 +174,7 @@ function PlainSnapshot({ label, value, proposed = false }: { label: string; valu
 
 function SnapshotLabel({ label, proposed }: { label: string; proposed: boolean }) {
   return (
-    <div className="absolute left-3 top-3 z-30 rounded-full border bg-card/95 px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur-sm">
+    <div className="absolute left-3 top-3 z-30 rounded-full border bg-card/95 px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur-sm">
       <span className={proposed ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}>{label}</span>
     </div>
   );

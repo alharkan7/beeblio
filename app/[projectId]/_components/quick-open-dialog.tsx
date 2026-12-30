@@ -306,10 +306,10 @@ export function QuickOpenDialog({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm">{file.name}</span>
-                    <span className="block truncate text-[11px] text-muted-foreground">{parentPath}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{parentPath}</span>
                   </span>
                   {activeFilePath === file.path ? (
-                    <span className="shrink-0 text-[10px] text-muted-foreground">Current</span>
+                    <span className="shrink-0 text-[11px] text-muted-foreground">Current</span>
                   ) : null}
                 </CommandItem>
               );
@@ -328,12 +328,12 @@ export function QuickOpenDialog({
                 <BookOpen className="size-4 shrink-0 text-primary" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm">{reference.title || reference.id}</span>
-                  <span className="block truncate text-[11px] text-muted-foreground">
+                  <span className="block truncate text-xs text-muted-foreground">
                     {[reference.authors, reference.year].filter(Boolean).join(" · ") || reference.id}
                   </span>
                 </span>
                 <span
-                  className="max-w-[16ch] shrink-0 truncate font-mono text-[10px] text-muted-foreground"
+                  className="max-w-[16ch] shrink-0 truncate font-mono text-[11px] text-muted-foreground"
                   title={reference.id}
                 >
                   {reference.id}
@@ -341,7 +341,7 @@ export function QuickOpenDialog({
               </CommandItem>
             ))}
             {referencesLoading ? (
-              <div className="flex items-center justify-center gap-2 px-3 py-2 text-[11px] text-muted-foreground">
+              <div className="flex items-center justify-center gap-2 px-3 py-2 text-xs text-muted-foreground">
                 <Loader2 className="size-3 animate-spin" /> Loading Library
               </div>
             ) : null}
@@ -357,7 +357,7 @@ export function QuickOpenDialog({
                     ? `Searching literature for “${trimmedQuery}”…`
                     : `Search online literature for “${trimmedQuery}”`}
                 </span>
-                {/* <span className="shrink-0 text-[10px] text-muted-foreground">OpenAlex · Crossref · PubMed</span> */}
+                {/* <span className="shrink-0 text-[11px] text-muted-foreground">OpenAlex · Crossref · PubMed</span> */}
               </CommandItem>
             ) : null}
             {literatureMatchesQuery && literature.error ? (
@@ -376,7 +376,7 @@ export function QuickOpenDialog({
                   {saving ? <Loader2 className="animate-spin" /> : <BookOpen className="size-4 shrink-0" />}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm">{item.title}</span>
-                    <span className="block truncate text-[11px] text-muted-foreground">
+                    <span className="block truncate text-xs text-muted-foreground">
                       {saving ? "Saving to your library…" : details || "Web result"}
                     </span>
                   </span>
@@ -390,13 +390,13 @@ export function QuickOpenDialog({
               <CommandItem value="literature:more" onSelect={openLiteraturePanel}>
                 <ArrowUpRight />
                 <span className="min-w-0 flex-1 truncate">More Results</span>
-                <span className="shrink-0 text-[10px] text-muted-foreground">Literature Panel</span>
+                <span className="shrink-0 text-[11px] text-muted-foreground">Literature Panel</span>
               </CommandItem>
             ) : null}
           </CommandGroup>
         ) : null}
         {filesLoading && matchingFiles.length > 0 ? (
-          <div className="flex items-center justify-center gap-2 px-3 py-2 text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-center gap-2 px-3 py-2 text-xs text-muted-foreground">
             <Loader2 className="size-3 animate-spin" /> Refreshing Files
           </div>
         ) : null}
@@ -407,5 +407,5 @@ export function QuickOpenDialog({
 
 function FileTabIcon({ name }: { name: string }) {
   const ext = name.split(".").pop()?.toLowerCase();
-  return <span className="w-4 shrink-0 text-[9px] font-semibold uppercase text-primary">{ext?.slice(0, 3) || "file"}</span>;
+  return <span className="w-4 shrink-0 text-[11px] font-semibold uppercase text-primary">{ext?.slice(0, 3) || "file"}</span>;
 }

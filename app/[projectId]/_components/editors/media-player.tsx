@@ -59,10 +59,10 @@ export function MediaPlayer({ file, sourceUrl }: WorkspaceEditorProps) {
           filename={file.name}
         />
       ) : audio ? (
-        <div className="flex h-full items-center justify-center overflow-y-auto p-6">
+        <div className="file-canvas flex h-full items-center justify-center overflow-y-auto p-6">
           <div className="w-full overflow-hidden rounded-2xl border bg-card shadow-sm">
             <div className="flex items-center gap-3 px-4 pt-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <AudioLines className="size-5" />
               </span>
               <div className="min-w-0 pb-1">
@@ -84,7 +84,7 @@ export function MediaPlayer({ file, sourceUrl }: WorkspaceEditorProps) {
           </div>
         </div>
       ) : (
-        <div className="flex h-full items-center justify-center bg-muted/50 dark:bg-black/50">
+        <div className="file-canvas flex h-full items-center justify-center">
           <MediaChromePlayer
             kind="video"
             src={sourceUrl}

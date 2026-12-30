@@ -593,7 +593,7 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
       onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDragging(false); }}
       onDrop={(event) => void handleDrop(event)}
     >
-      <div className="flex h-10 shrink-0 items-center gap-1 border-b px-2" role="tablist" aria-label="Knowledge views">
+      <div className="flex h-10 shrink-0 items-center gap-1 px-2" role="tablist" aria-label="Knowledge views">
         {KNOWLEDGE_TABS.map(({ id, label, icon: Icon }) => {
           const active = tab === id;
           return (
@@ -604,8 +604,8 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
               aria-selected={active}
               onClick={() => selectTab(id)}
               className={cn(
-                "flex h-7 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active && "bg-accent text-accent-foreground",
+                "flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active && "app-selected text-primary hover:text-primary",
               )}
             >
               <Icon className="size-3.5" />
@@ -617,17 +617,17 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
 
       {tab === "knowledge" ? (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="space-y-3 border-b p-3">
+          <div className="space-y-3 px-4 pt-3 pb-3">
             <div>
-              <h2 className="text-sm font-semibold">Knowledge Base</h2>
-              <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">Files content the agent can search in details.</p>
+              <h2 className="app-panel-title">Knowledge Base</h2>
+              <p className="mt-0.5 text-xs leading-4 text-muted-foreground">Files content the agent can search in details.</p>
             </div>
             <form className="flex items-center gap-2" onSubmit={handleSearch}>
               <div className="relative min-w-0 flex-1">
                 {isSearching ? (
-                  <Loader2 className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 animate-spin text-muted-foreground" />
+                  <Loader2 className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 animate-spin text-muted-foreground" />
                 ) : (
-                  <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
                 )}
                 <Input
                   type="search"
@@ -635,7 +635,7 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Ask Knowledge…"
                   aria-label="Search Knowledge"
-                  className="h-8 pl-7 text-xs md:text-xs"
+                  className="h-9 rounded-full pl-8 text-[13px] md:text-[13px]"
                   disabled={loading || readyCount === 0}
                 />
               </div>
@@ -668,13 +668,13 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                     <AlertCircle className="mt-0.5 size-3.5 shrink-0 text-destructive" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] leading-4">{searchError.message}</p>
+                    <p className="text-xs leading-4">{searchError.message}</p>
                     {searchError.retryable && readyCount > 0 && query.trim().length >= 2 ? (
                       <Button
                         type="button"
                         size="xs"
                         variant="outline"
-                        className="mt-2 h-6 px-2 text-[11px]"
+                        className="mt-2 h-6 px-2 text-xs"
                         disabled={isSearching}
                         onClick={() => void runSearch(query)}
                       >
@@ -716,15 +716,15 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                   const file = files.find((item) => item.path === document.filePath);
                   const busy = busyPaths.has(document.filePath);
                   return (
-                    <div key={document.id} className="group rounded-lg border border-transparent p-2 hover:border-border hover:bg-card">
+                    <div key={document.id} className="group rounded-xl p-2 transition-colors hover:bg-card">
                       <div className="flex items-start gap-2">
                         <button className="flex min-w-0 flex-1 items-start gap-2 text-left" disabled={!file} onClick={() => file && onOpenFile(file)}>
-                          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-red-500/10 text-red-600"><FileText className="size-4" /></span>
+                          <FileText aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
                           <span className="min-w-0">
-                            <span className="block truncate text-xs font-medium">{document.displayName}</span>
-                            <span className="block truncate text-[10px] text-muted-foreground">{document.filePath} · {bytes(document.sizeBytes)}</span>
-                            {document.citationKey ? <span className="block truncate font-mono text-[10px] text-muted-foreground">[@{document.citationKey}]</span> : null}
-                            <span className={cn("mt-1 block text-[10px]", document.status === "ready" ? "text-emerald-600" : document.status === "failed" ? "text-destructive" : "text-amber-600")}>
+                            <span className="block truncate text-[13px] font-medium">{document.displayName}</span>
+                            <span className="block truncate text-[11px] text-muted-foreground">{document.filePath} · {bytes(document.sizeBytes)}</span>
+                            {document.citationKey ? <span className="block truncate font-mono text-[11px] text-muted-foreground">[@{document.citationKey}]</span> : null}
+                            <span className={cn("mt-1 block text-[11px]", document.status === "ready" ? "text-emerald-600" : document.status === "failed" ? "text-destructive" : "text-amber-600")}>
                               {document.status === "ready" ? "Ready" : document.status === "failed" ? document.error || "Processing failed" : document.status === "removing" ? "Removing…" : "Processing…"}
                             </span>
                           </span>
@@ -734,7 +734,7 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                         </Button>
                       </div>
                       {document.status === "failed" ? (
-                        <Button size="xs" variant="ghost" className="mt-1 ml-9" disabled={busy} onClick={() => void add(document.filePath)}>
+                        <Button size="xs" variant="ghost" className="mt-1 ml-5" disabled={busy} onClick={() => void add(document.filePath)}>
                           <RefreshCw />Retry
                         </Button>
                       ) : null}
@@ -744,7 +744,7 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
               </div>
             ) : (
               <div className="flex h-52 flex-col items-center justify-center px-5 text-center">
-                <span className="mb-3 flex size-10 items-center justify-center rounded-xl bg-primary/8 text-primary"><BookMarked className="size-5" /></span>
+                <BookMarked aria-hidden="true" className="mb-3 size-6 text-primary" />
                 <p className="text-sm font-medium">No Knowledge files yet</p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">Add a workspace file so the agent can search it without attaching it to every chat.</p>
                 <Button size="sm" className="mt-4" onClick={() => setPickerOpen(true)}>
@@ -766,9 +766,9 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                     </Button>
                   </div>
                   {selectedSummary ? (
-                    <div className="rounded-lg border bg-muted/40 p-2.5">
-                      <p className="text-xs font-medium leading-4">{selectedSummary.query}</p>
-                      <p className="mt-1 text-[10px] text-muted-foreground">{formatFullTimestamp(selectedSummary.createdAt)}</p>
+                    <div className="px-1">
+                      <p className="text-sm font-medium leading-5">{selectedSummary.query}</p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">{formatFullTimestamp(selectedSummary.createdAt)}</p>
                     </div>
                   ) : null}
                   <div className="flex h-24 items-center justify-center">
@@ -800,7 +800,7 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
             </div>
           ) : (
             <>
-              <div className="border-b p-2.5">
+              <div className="px-3 pt-2 pb-2">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
                   <Input
@@ -809,7 +809,7 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                     onChange={(event) => setHistoryFilter(event.target.value)}
                     placeholder="Filter Q&A History…"
                     aria-label="Filter Q&A History"
-                    className="h-8 pl-8 text-xs md:text-xs"
+                    className="h-9 rounded-full pl-8 text-[13px] md:text-[13px]"
                   />
                 </div>
               </div>
@@ -822,7 +822,7 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                   </div>
                 ) : historyItems.length === 0 ? (
                   <div className="flex h-52 flex-col items-center justify-center px-5 text-center">
-                    <span className="mb-3 flex size-10 items-center justify-center rounded-xl bg-primary/8 text-primary"><History className="size-5" /></span>
+                    <History aria-hidden="true" className="mb-3 size-6 text-primary" />
                     <p className="text-sm font-medium">No saved questions yet</p>
                     <p className="mt-1 text-xs leading-5 text-muted-foreground">Questions you ask in Knowledge Base are saved here with their answers and citations.</p>
                     <Button size="sm" variant="outline" className="mt-4" onClick={() => selectTab("knowledge")}>
@@ -838,7 +838,7 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                     {filteredHistoryItems.map((item) => (
                       <div
                         key={item.id}
-                        className="group relative flex items-start gap-1 rounded-lg border border-transparent p-2 transition-colors hover:border-border hover:bg-card"
+                        className="group relative flex items-start gap-1 rounded-xl p-2 transition-colors hover:bg-card"
                       >
                         <button
                           type="button"
@@ -847,7 +847,7 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                         >
                           <p className="line-clamp-2 text-xs font-medium leading-4 text-foreground">{item.query}</p>
                           {item.answerPreview ? (
-                            <div className="mt-1 line-clamp-2 break-words text-[11px] leading-4 text-muted-foreground">
+                            <div className="mt-1 line-clamp-2 break-words text-xs leading-4 text-muted-foreground">
                               <MessageResponse
                                 allowedElements={["p", "strong", "em", "del", "code", "br"]}
                                 unwrapDisallowed
@@ -859,7 +859,7 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                               </MessageResponse>
                             </div>
                           ) : null}
-                          <p className="mt-1.5 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                          <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
                             <span title={formatFullTimestamp(item.createdAt)}>{formatRelativeTime(item.createdAt)}</span>
                             {item.citationCount > 0 ? (
                               <>
@@ -928,9 +928,9 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
                   <FileText className="size-4 shrink-0 text-primary" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-xs font-medium">{file.name}</span>
-                    <span className="block truncate text-[10px] text-muted-foreground">{file.path} · {bytes(file.size)}</span>
+                    <span className="block truncate text-[11px] text-muted-foreground">{file.path} · {bytes(file.size)}</span>
                   </span>
-                  {busy ? <Loader2 className="size-4 animate-spin" /> : existing ? <span className="text-[10px] text-muted-foreground">{existing.status === "ready" ? "Added" : existing.status}</span> : <Plus className="size-4" />}
+                  {busy ? <Loader2 className="size-4 animate-spin" /> : existing ? <span className="text-[11px] text-muted-foreground">{existing.status === "ready" ? "Added" : existing.status}</span> : <Plus className="size-4" />}
                 </button>
               );
             }) : (
@@ -939,7 +939,7 @@ export function KnowledgePanel({ projectId, initialDocuments, initialFiles, onOp
               </p>
             )}
           </div>
-          <p className="text-[11px] text-muted-foreground">You can also drag workspace files here, or drop files from your computer to upload them into References and add them.</p>
+          <p className="text-xs text-muted-foreground">You can also drag workspace files here, or drop files from your computer to upload them into References and add them.</p>
           <DialogFooter><Button variant="outline" onClick={() => { setPickerOpen(false); setPickerQuery(""); }}>Done</Button></DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1081,20 +1081,20 @@ function KnowledgeSearchResults({
       </div>
 
       {question ? (
-        <div className="rounded-lg border bg-muted/40 p-2.5">
-          <p className="text-xs font-medium leading-4 text-foreground">{question}</p>
+        <div className="px-1">
+          <p className="text-sm font-medium leading-5 text-foreground">{question}</p>
           {timestamp ? (
-            <p className="mt-1 text-[10px] text-muted-foreground" title={formatFullTimestamp(timestamp)}>
+            <p className="mt-1 text-[11px] text-muted-foreground" title={formatFullTimestamp(timestamp)}>
               {formatFullTimestamp(timestamp)}
             </p>
           ) : null}
         </div>
       ) : null}
 
-      <div className="rounded-xl border bg-card p-3 text-xs leading-5">
-        {result.answer ? <MessageResponse className="knowledge-answer-markdown text-xs leading-5">{result.answer}</MessageResponse> : null}
+      <div className="rounded-2xl bg-card p-4 text-[13px] leading-[1.6]">
+        {result.answer ? <MessageResponse className="knowledge-answer-markdown text-[13px] leading-[1.6]">{result.answer}</MessageResponse> : null}
         {isSearching ? (
-          <div className={cn("flex items-center gap-1.5 text-[11px] text-muted-foreground", result.answer && "mt-2")} role="status">
+          <div className={cn("flex items-center gap-1.5 text-xs text-muted-foreground", result.answer && "mt-2")} role="status">
             <Loader2 className="size-3 animate-spin" />
             {result.answer ? "Still generating…" : "Searching your files…"}
           </div>
@@ -1103,7 +1103,7 @@ function KnowledgeSearchResults({
 
       {result.citations.length ? (
         <div>
-          <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Sources</p>
+          <p className="mb-1.5 px-1 text-[11px] font-medium text-muted-foreground">Sources</p>
           <div className="space-y-1.5">
             {result.citations.map((citation, index) => {
               const normalizedPath = citation.filePath.replace(/^\/workspace\//, "");
@@ -1116,26 +1116,26 @@ function KnowledgeSearchResults({
                     key={key}
                     disabled={!file}
                     onClick={() => file && onOpenFile(file)}
-                    className="w-full rounded-lg border bg-card p-2.5 text-left transition-colors hover:bg-muted/55 disabled:cursor-default disabled:opacity-65"
+                    className="w-full rounded-xl bg-card p-2.5 text-left transition-colors hover:bg-muted/55 disabled:cursor-default disabled:opacity-65"
                   >
                     <span className="flex items-center gap-2">
                       <FileText className="size-3.5 shrink-0 text-primary" />
                       <span className="min-w-0 flex-1 truncate text-xs font-medium">{citation.fileName}</span>
-                      {citation.citationKey ? <span className="shrink-0 font-mono text-[10px] text-muted-foreground">[@{citation.citationKey}]</span> : null}
-                      {citation.pageNumber ? <span className="shrink-0 text-[10px] text-muted-foreground">p. {citation.pageNumber}</span> : null}
+                      {citation.citationKey ? <span className="shrink-0 font-mono text-[11px] text-muted-foreground">[@{citation.citationKey}]</span> : null}
+                      {citation.pageNumber ? <span className="shrink-0 text-[11px] text-muted-foreground">p. {citation.pageNumber}</span> : null}
                       {file ? <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground" /> : null}
                     </span>
                   </button>
                 );
               }
               return (
-                <Collapsible key={key} className="rounded-lg border bg-card">
+                <Collapsible key={key} className="rounded-xl bg-card">
                   <div className="flex items-center">
                     <CollapsibleTrigger className="group flex min-w-0 flex-1 items-center gap-2 rounded-lg p-2.5 text-left transition-colors hover:bg-muted/55">
                       <FileText className="size-3.5 shrink-0 text-primary" />
                       <span className="min-w-0 flex-1 truncate text-xs font-medium">{citation.fileName}</span>
-                      {citation.citationKey ? <span className="shrink-0 font-mono text-[10px] text-muted-foreground">[@{citation.citationKey}]</span> : null}
-                      {citation.pageNumber ? <span className="shrink-0 text-[10px] text-muted-foreground">p. {citation.pageNumber}</span> : null}
+                      {citation.citationKey ? <span className="shrink-0 font-mono text-[11px] text-muted-foreground">[@{citation.citationKey}]</span> : null}
+                      {citation.pageNumber ? <span className="shrink-0 text-[11px] text-muted-foreground">p. {citation.pageNumber}</span> : null}
                       <ChevronDown className="size-3.5 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
                     </CollapsibleTrigger>
                     {file ? (
@@ -1154,8 +1154,8 @@ function KnowledgeSearchResults({
                   </div>
                   <CollapsibleContent>
                     <div className="px-2.5 pb-2.5">
-                      <div className="border-l-2 border-primary/20 pl-2 text-[10px] leading-4 text-muted-foreground">
-                        <MessageResponse className="knowledge-answer-markdown knowledge-source-markdown text-[10px] leading-4">
+                      <div className="border-l-2 border-primary/20 pl-2 text-[11px] leading-4 text-muted-foreground">
+                        <MessageResponse className="knowledge-answer-markdown knowledge-source-markdown text-[11px] leading-4">
                           {citation.excerpt}
                         </MessageResponse>
                       </div>
@@ -1164,14 +1164,14 @@ function KnowledgeSearchResults({
                           type="button"
                           size="xs"
                           variant="ghost"
-                          className="mt-1.5 h-6 px-1.5 text-[11px] text-primary"
+                          className="mt-1.5 h-6 px-1.5 text-xs text-primary"
                           onClick={() => onOpenFile(file)}
                         >
                           <ArrowUpRight className="size-3" />
                           Open file
                         </Button>
                       ) : (
-                        <p className="mt-1.5 text-[10px] text-muted-foreground">File is no longer in workspace.</p>
+                        <p className="mt-1.5 text-[11px] text-muted-foreground">File is no longer in workspace.</p>
                       )}
                     </div>
                   </CollapsibleContent>
@@ -1181,7 +1181,7 @@ function KnowledgeSearchResults({
           </div>
         </div>
       ) : !isSearching && !hasError ? (
-        <p className="px-2 text-[11px] text-muted-foreground">No source passages were returned for this answer.</p>
+        <p className="px-2 text-xs text-muted-foreground">No source passages were returned for this answer.</p>
       ) : null}
     </div>
   );

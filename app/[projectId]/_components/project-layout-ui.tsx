@@ -1276,13 +1276,13 @@ export function ProjectLayoutUI({
   return (
     <MatrixTargetsProvider projectId={projectId} initialFiles={initialAllFiles}>
     <WorkspaceContext.Provider value={workspaceContext}>
-      <div className="relative flex h-screen w-full overflow-hidden bg-background text-foreground supports-[height:100dvh]:h-dvh">
+      <div className="app-workspace relative flex h-screen w-full overflow-hidden bg-background text-foreground supports-[height:100dvh]:h-dvh">
         {!isMobile ? (
           <>
             <aside
               data-expanded={railExpanded}
               className={cn(
-                "workspace-rail z-50 hidden shrink-0 flex-col border-r bg-sidebar pt-2 pb-2 md:flex",
+                "app-frame workspace-rail z-50 hidden shrink-0 flex-col pt-2 pb-2 md:flex",
                 resizingPanel === "nav" ? "transition-none" : "transition-[width] duration-200",
                 !railExpanded ? "w-12 items-center" : "w-44 items-stretch",
               )}
@@ -1302,9 +1302,9 @@ export function ProjectLayoutUI({
                         size={!railExpanded ? "icon" : "sm"}
                         variant="ghost"
                         className={cn(
-                          "relative h-9 rounded-lg text-muted-foreground",
+                          "relative h-9 text-muted-foreground",
                           !railExpanded ? "w-9 px-0" : "w-full justify-start px-2.5",
-                          active && "bg-accent text-accent-foreground",
+                          active && "app-selected text-primary hover:text-primary",
                         )}
                         aria-label={label}
                         aria-pressed={active}
@@ -1315,7 +1315,6 @@ export function ProjectLayoutUI({
                         onBlur={() => setRailTooltipActivity((current) => current === id ? undefined : current)}
                         onClick={() => selectActivity(id)}
                       >
-                        {active ? <span className="absolute -left-1.5 h-5 w-0.5 rounded-r bg-primary" /> : null}
                         <Icon className="size-[17px]" />
                         {railExpanded ? <span className="truncate">{label}</span> : null}
                       </Button>
@@ -1333,7 +1332,7 @@ export function ProjectLayoutUI({
                       size={!railExpanded ? "icon" : "sm"}
                       variant="ghost"
                       className={cn(
-                        "relative h-9 gap-2 rounded-lg text-xs font-medium text-muted-foreground",
+                        "relative h-9 gap-2 text-xs font-medium text-muted-foreground",
                         !railExpanded ? "w-9 px-0" : "w-full justify-start px-2.5",
                       )}
                       aria-label="Shortcuts"
@@ -1367,9 +1366,9 @@ export function ProjectLayoutUI({
                         size={!railExpanded ? "icon" : "sm"}
                         variant="ghost"
                         className={cn(
-                          "relative h-9 gap-2 rounded-lg text-xs font-medium text-muted-foreground",
+                          "relative h-9 gap-2 text-xs font-medium text-muted-foreground",
                           !railExpanded ? "w-9 px-0" : "w-full justify-start px-2.5",
-                          active && "bg-accent text-accent-foreground",
+                          active && "app-selected text-primary hover:text-primary",
                         )}
                         aria-label={label}
                         aria-pressed={active}
@@ -1380,7 +1379,6 @@ export function ProjectLayoutUI({
                         onBlur={() => setRailTooltipActivity((current) => current === id ? undefined : current)}
                         onClick={() => selectActivity(id)}
                       >
-                        {active ? <span className="absolute -left-1.5 h-5 w-0.5 rounded-r bg-primary" /> : null}
                         <span className="flex size-7 shrink-0 items-center justify-center">
                           <Icon className="size-[17px]" />
                         </span>
@@ -1401,13 +1399,13 @@ export function ProjectLayoutUI({
 
             <aside
               className={cn(
-                "z-40 hidden shrink-0 flex-col overflow-hidden border-r bg-sidebar transition-[width,transform] duration-200 md:flex",
+                "app-frame z-40 hidden shrink-0 flex-col overflow-hidden border-r transition-[width,transform] duration-200 md:flex",
                 resizingPanel === "nav" && "transition-none",
                 navigationOpen ? "" : "w-0 border-r-0",
               )}
               style={navigationOpen ? { width: navWidth } : undefined}
             >
-              <div className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
+              <div className="flex h-12 shrink-0 items-center gap-2 pl-2 pr-3">
                 <ProjectSwitcher projectId={projectId} projectName={projectName} initialProjects={initialSwitcherProjects} />
                 <Button
                   size="icon-sm"
@@ -1455,15 +1453,16 @@ export function ProjectLayoutUI({
         ) : (
           <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
             <SheetContent
+              data-tour-scope="workspace-navigation"
               side="left"
               showCloseButton={false}
-              className="flex h-dvh w-[min(90vw,360px)] max-w-none flex-col gap-0 overflow-hidden bg-sidebar p-0 sm:max-w-[360px]"
+              className="app-frame flex h-dvh w-[min(90vw,360px)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-[360px]"
             >
               <SheetTitle className="sr-only">Workspace navigation</SheetTitle>
               <SheetDescription className="sr-only">
                 Switch between project sections, files, and workspace settings.
               </SheetDescription>
-              <div className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
+              <div className="flex h-14 shrink-0 items-center gap-2 px-3">
                 <Brand href="/workspace" compact className="shrink-0" />
                 <ProjectSwitcher
                   projectId={projectId}
@@ -1483,7 +1482,7 @@ export function ProjectLayoutUI({
               <nav
                 ref={mobileActivityNavRef}
                 aria-label="Workspace sections"
-                className="mobile-activity-strip flex shrink-0 items-center gap-1.5 overflow-x-auto border-b px-3 py-2"
+                className="mobile-activity-strip flex shrink-0 items-center gap-1 overflow-x-auto px-3 pb-3"
               >
                 {[...activities, SKILLS_RAIL_ITEM].map(({ id, label, icon: Icon }) => {
                   const active = activity === id;
@@ -1496,10 +1495,10 @@ export function ProjectLayoutUI({
                       aria-pressed={active}
                       onClick={() => selectActivity(id)}
                       className={cn(
-                        "relative flex h-8 shrink-0 snap-start items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                        "relative flex h-10 shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors",
                         active
-                          ? "border-primary/40 bg-accent text-accent-foreground after:absolute after:inset-x-2 after:bottom-0 after:border-b-2 after:border-primary"
-                          : "border-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                          ? "app-selected text-primary"
+                          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
                       )}
                     >
                       <Icon className="size-3.5 shrink-0" />
@@ -1528,7 +1527,7 @@ export function ProjectLayoutUI({
                 />
               </div>
               {userMenu ? (
-                <div className="mobile-nav-footer flex shrink-0 items-center justify-between gap-2 border-t border-border/70 bg-sidebar px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+                <div className="mobile-nav-footer flex shrink-0 items-center justify-between gap-2 border-t px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
                   <div data-tour="account" className="mobile-nav-user min-w-0 flex-1">
                     {userMenu}
                   </div>
@@ -1539,12 +1538,12 @@ export function ProjectLayoutUI({
         )}
 
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="flex h-12 shrink-0 items-center gap-1.5 border-b bg-background px-2 md:hidden">
+          <div className="app-frame flex h-14 shrink-0 items-center gap-1.5 border-b px-2 md:hidden">
             <Button
               type="button"
               size="icon-sm"
               variant="ghost"
-              className="shrink-0 text-muted-foreground"
+              className="size-10 shrink-0 text-muted-foreground"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open workspace navigation"
               aria-expanded={mobileNavOpen}
@@ -1558,7 +1557,7 @@ export function ProjectLayoutUI({
                   type="button"
                   aria-label="Switch or create file"
                   className={cn(
-                    "flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-border/70 bg-card/70 px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-card",
+                    "flex h-10 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-border/70 bg-card/70 px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-card",
                     attentionTabPath && attentionTabPath === activeFilePath && "tab-attention",
                   )}
                 >
@@ -1573,7 +1572,7 @@ export function ProjectLayoutUI({
                     <span className="min-w-0 flex-1 truncate text-left text-muted-foreground">{projectName}</span>
                   )}
                   {openFiles.length > 1 ? (
-                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground tabular-nums">
+                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
                       {openFiles.length}
                     </span>
                   ) : null}
@@ -1583,7 +1582,7 @@ export function ProjectLayoutUI({
               <DropdownMenuContent align="start" className="w-[min(18rem,calc(100vw-1.5rem))]">
                 {openFiles.length > 0 ? (
                   <>
-                    <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground">
                       Open Files
                     </DropdownMenuLabel>
                     <div className="max-h-56 overflow-y-auto">
@@ -1612,7 +1611,7 @@ export function ProjectLayoutUI({
                               type="button"
                               aria-label={`Close ${file.name}`}
                               onClick={() => closeFile(file.path)}
-                              className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                              className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                             >
                               <X className="size-3.5" />
                             </button>
@@ -1623,7 +1622,7 @@ export function ProjectLayoutUI({
                     <DropdownMenuSeparator />
                   </>
                 ) : null}
-                <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground">
                   New File
                 </DropdownMenuLabel>
                 {renderNewFileMenuItems()}
@@ -1635,7 +1634,7 @@ export function ProjectLayoutUI({
                 type="button"
                 size="icon-sm"
                 variant="ghost"
-                className="size-8 shrink-0 text-muted-foreground"
+                className="size-10 shrink-0 text-muted-foreground"
                 onClick={() => setQuickOpen(true)}
                 data-tour={isMobile ? "quick-open" : undefined}
                 aria-label="Quick open files, library, or literature"
@@ -1647,7 +1646,7 @@ export function ProjectLayoutUI({
                   type="button"
                   size="icon-sm"
                   variant="ghost"
-                  className="size-8 shrink-0 text-muted-foreground"
+                  className="size-10 shrink-0 text-muted-foreground"
                   onClick={openReviewPanel}
                   data-tour={isMobile ? "review" : undefined}
                   aria-label="Open document review"
@@ -1659,7 +1658,7 @@ export function ProjectLayoutUI({
                 <Button
                   type="button"
                   size="sm"
-                  className="ml-0.5 h-8 gap-1.5 border border-[#b97827] bg-brand-warm px-2 text-[#15232c] shadow-none ring-1 ring-[#b97827]/20 hover:bg-[#eba14c] hover:text-[#15232c]"
+                  className="ml-0.5 h-10 gap-1.5 px-3"
                   onClick={openAgentPanel}
                   data-tour={isMobile ? "agent-toggle" : undefined}
                   aria-label="Open Beeblio AI"
@@ -1671,7 +1670,7 @@ export function ProjectLayoutUI({
             </div>
           </div>
 
-          <div className="hidden h-12 shrink-0 items-end border-b bg-muted/45 pt-1.5 md:flex">
+          <div className="app-frame app-tabs hidden h-12 shrink-0 items-end border-b pt-1.5 md:flex">
             <div
               ref={fileTabsRef}
               aria-label="Open files"
@@ -1695,12 +1694,12 @@ export function ProjectLayoutUI({
                   aria-selected={activeFilePath === file.path}
                   draggable
                   className={cn(
-                    "group relative -mb-px -ml-px flex h-[calc(100%+1px)] min-w-32 max-w-52 cursor-default items-center gap-2 rounded-t-2xl border border-b-0 border-border/80 px-4 text-xs text-muted-foreground transition-[color,background-color,border-color,opacity,transform] first:ml-0",
-                    "hover:border-primary/25 hover:bg-card/45 hover:text-foreground",
+                    "group relative -mb-px -ml-px flex h-[calc(100%+1px)] min-w-32 max-w-52 cursor-default items-center gap-2 rounded-t-2xl border border-b-0 border-transparent! px-4 text-[13px] text-muted-foreground transition-[color,background-color,border-color,opacity,transform] first:ml-0",
+                    "hover:bg-card/55 hover:text-foreground",
                     draggedFilePath === file.path && "z-20 scale-[0.98] cursor-grabbing opacity-55",
                     previewFilePath === file.path && "italic",
                     activeFilePath === file.path &&
-                    "z-10 border-primary/40 bg-card text-foreground shadow-[0_-2px_10px_rgb(18_35_48/0.08)] hover:bg-card after:absolute after:-right-3 after:bottom-0 after:size-3 after:rounded-bl-xl after:bg-transparent after:shadow-[-4px_4px_0_4px_var(--card)] before:absolute before:-left-3 before:bottom-0 before:size-3 before:rounded-br-xl before:bg-transparent before:shadow-[4px_4px_0_4px_var(--card)]",
+                    "z-10 bg-card text-foreground hover:bg-card after:absolute after:-right-3 after:bottom-0 after:size-3 after:rounded-bl-xl after:bg-transparent after:shadow-[-4px_4px_0_4px_var(--card)] before:absolute before:-left-3 before:bottom-0 before:size-3 before:rounded-br-xl before:bg-transparent before:shadow-[4px_4px_0_4px_var(--card)]",
                     attentionTabPath === file.path && "tab-attention",
                   )}
                   onDragStart={(event) => startFileTabDrag(event, file.path)}
@@ -1724,7 +1723,7 @@ export function ProjectLayoutUI({
                     role="button"
                     tabIndex={0}
                     aria-label={`Close ${file.name}`}
-                    className="rounded-md p-0.5 opacity-45 transition-[opacity,background-color] hover:bg-muted hover:opacity-100 group-hover:opacity-75 group-focus-visible:opacity-100"
+                    className="rounded-full p-1 opacity-45 transition-[opacity,background-color] hover:bg-muted hover:opacity-100 group-hover:opacity-75 group-focus-visible:opacity-100"
                     onClick={(event) => { event.stopPropagation(); closeFile(file.path); }}
                     onKeyDown={(event) => { if (event.key === "Enter") closeFile(file.path); }}
                   ><X className="size-3" /></span>
@@ -1788,7 +1787,7 @@ export function ProjectLayoutUI({
             {!agentOpen ? (
               <Button
                 size="sm"
-                className="mx-2 h-8 -translate-y-[3px] self-center gap-2 border border-[#b97827] bg-brand-warm px-2.5 text-[#15232c] shadow-none ring-1 ring-[#b97827]/20 hover:bg-[#eba14c] hover:text-[#15232c]"
+                className="mx-2 mb-[5px] h-8 self-center gap-2 pl-2 pr-3.5"
                 // onClick={
                 //   AGENT_FEATURE_ENABLED
                 //     ? openAgentPanel
@@ -1810,9 +1809,9 @@ export function ProjectLayoutUI({
             ) : (
               <div className="flex h-full items-center justify-center bg-background p-8">
                 <div className="text-center">
-                  <div className="mx-auto mb-4 flex size-11 items-center justify-center rounded-xl border bg-card text-muted-foreground"><FolderOpen className="size-5" /></div>
-                  <h1 className="text-base font-semibold">Open a File to Begin</h1>
-                  <p className="mt-1 text-sm text-muted-foreground">Choose a File from the File Explorer.</p>
+                  <FolderOpen aria-hidden="true" className="mx-auto mb-4 size-7 text-primary" />
+                  <h1 className="app-h2">Open a File to Begin</h1>
+                  <p className="mt-2 text-[15px] text-muted-foreground">Choose a file from the File Manager.</p>
                   {!(isMobile ? mobileNavOpen : navigationOpen && activity === "files") ? (
                     <Button
                       size="sm"
@@ -1832,7 +1831,7 @@ export function ProjectLayoutUI({
               </div>
             )}
           </div>
-          <footer className="hidden h-6 shrink-0 items-center justify-between border-t bg-sidebar px-2 text-[10px] text-muted-foreground md:flex">
+          <footer className="app-frame hidden h-7 shrink-0 items-center justify-between px-3 text-xs text-muted-foreground md:flex">
             <span className="truncate">
               {activeFile
                 ? isUntitledDraftPath(activeFile.path)
@@ -1873,7 +1872,7 @@ export function ProjectLayoutUI({
           className={cn(
             "flex shrink-0 flex-col overflow-hidden bg-card",
             isMobile
-              ? "fixed right-0 bottom-0 left-0 z-[60] rounded-t-2xl border border-b-0 shadow-2xl transition-transform duration-300 ease-out"
+              ? "fixed right-0 bottom-0 left-0 z-[60] rounded-t-3xl border border-b-0 shadow-2xl transition-transform duration-300 ease-out"
               : cn(
                 "z-40 border-l transition-[width,transform] duration-200",
                 resizingPanel === "agent" && "transition-none",
@@ -1906,12 +1905,12 @@ export function ProjectLayoutUI({
               <span className="h-1 w-10 rounded-full bg-muted-foreground/35" />
             </div>
           ) : null}
-          <div className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
+          <div className="flex h-12 shrink-0 items-center gap-2 pl-4 pr-3">
             <div className="flex min-w-0 flex-1 items-center gap-2.5" aria-label={reviewOpen ? "Document review" : "Beeblio AI"}>
-              {reviewOpen ? <span className="flex size-8 items-center justify-center rounded-lg bg-primary/8 text-primary"><ShieldCheck className="size-4.5" /></span> : <img src="/beeblio-mark.svg" alt="" className="size-7" />}
-              <span className="text-sm font-semibold tracking-[-0.02em]">{reviewOpen ? "Document Review" : "Beeblio AI"}</span>
+              {reviewOpen ? <ShieldCheck aria-hidden="true" className="size-5 text-primary" /> : <img src="/beeblio-mark.svg" alt="" className="size-7" />}
+              <span className="app-panel-title">{reviewOpen ? "Document Review" : "Beeblio AI"}</span>
             </div>
-            <Button size="icon-sm" variant="ghost" onClick={closeRightPanel} aria-label="Hide right panel">
+            <Button size="icon-sm" variant="ghost" className="max-md:size-10" onClick={closeRightPanel} aria-label="Hide right panel">
               {isMobile ? <ChevronDown /> : <ChevronRight />}
             </Button>
           </div>
@@ -2240,14 +2239,14 @@ function NavigationContent({
 
   return (
     <div className="p-4">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Project</p>
+      <p className="text-[11px] font-medium text-muted-foreground">Project</p>
       <h2 className="mt-2 text-sm font-semibold">{projectName}</h2>
-      <p className="mt-1 font-mono text-[11px] text-muted-foreground">{projectId}</p>
+      <p className="mt-1 font-mono text-xs text-muted-foreground">{projectId}</p>
     </div>
   );
 }
 
 function FileTabIcon({ name }: { name: string }) {
   const ext = name.split(".").pop()?.toLowerCase();
-  return <span className="w-4 shrink-0 text-[9px] font-semibold uppercase text-primary">{ext?.slice(0, 3) || "file"}</span>;
+  return <span className="w-4 shrink-0 text-[11px] font-semibold uppercase text-primary">{ext?.slice(0, 3) || "file"}</span>;
 }

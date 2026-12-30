@@ -66,7 +66,7 @@ export function OfficeWebViewer({ projectId, file, sourceUrl }: WorkspaceEditorP
       openUrl={openUrl}
       status={<span className="text-xs text-muted-foreground">Read-only · Office Online preview</span>}
     >
-      <div className="relative h-full bg-background">
+      <div className="file-canvas relative h-full">
         {embedUrl ? (
           <iframe
             src={embedUrl}
@@ -77,12 +77,12 @@ export function OfficeWebViewer({ projectId, file, sourceUrl }: WorkspaceEditorP
           />
         ) : null}
         {!frameLoaded && !error ? (
-          <div className="absolute inset-0 z-10 bg-background">
+          <div className="file-canvas absolute inset-0 z-10">
             <EditorSkeleton kind="page" label="Preparing Preview" />
           </div>
         ) : null}
         {error ? (
-          <div className="absolute inset-0 z-20 bg-background"><EditorError message={error} /></div>
+          <div className="file-canvas absolute inset-0 z-20"><EditorError message={error} /></div>
         ) : null}
       </div>
     </EditorShell>

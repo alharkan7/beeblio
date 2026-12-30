@@ -276,7 +276,7 @@ export function EditorShell({
             {agentEditCalls.size > 0 && syncState === "idle" ? <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400" role="status"><Loader2 className="size-3.5 animate-spin" />Agent editing</span> : null}
             {syncState === "checking" ? <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="size-3.5 animate-spin" />Checking for Updates</span> : null}
             {syncState === "reloading" ? <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"><Loader2 className="size-3.5 animate-spin" />Updated by AI · Refreshing</span> : null}
-            {syncState === "updated" && dirty && !review ? <span className="flex items-center gap-1.5 rounded-md border border-amber-500/40 px-2 py-1 text-xs font-medium text-amber-700 dark:text-amber-400"><CloudCheck className="size-3.5" />AI Version Available · Save or Discard Your Changes First</span> : null}
+            {syncState === "updated" && dirty && !review ? <span className="flex items-center gap-1.5 rounded-full border border-amber-500/40 px-2 py-1 text-xs font-medium text-amber-700 dark:text-amber-400"><CloudCheck className="size-3.5" />AI Version Available · Save or Discard Your Changes First</span> : null}
             {review ? <Button size="xs" variant="outline" className="border-amber-500/30 text-amber-700 dark:text-amber-400" onClick={() => setShowReview(true)}><CloudCheck className="size-3.5" />AI Version Available · Review Changes</Button> : null}
             {syncState === "updated" && !dirty ? <Button size="xs" variant="outline" className="border-emerald-500/30 text-emerald-700 dark:text-emerald-400" onClick={reloadUpdatedFile}><CloudCheck />Updated by AI · Reload</Button> : null}
             {syncState === "idle" && !review && status ? status : null}
@@ -284,7 +284,7 @@ export function EditorShell({
           </div>
           <div ref={actionsRef} className="flex shrink-0 items-center gap-1.5">
             {viewModes?.map((group) => (
-              <div key={group.options.map((option) => option.value).join("|")} className="flex items-center rounded-md border bg-muted/30 p-0.5">
+              <div key={group.options.map((option) => option.value).join("|")} className="flex items-center rounded-full bg-muted p-0.5">
                 {group.options.map((option) => (
                   <Tooltip key={option.value}>
                     <TooltipTrigger asChild>
@@ -372,7 +372,7 @@ export function EditorShell({
         </div>
       </header>
       )}
-      <div className="min-h-0 flex-1 overflow-hidden bg-muted/10">
+      <div className="min-h-0 flex-1 overflow-hidden">
         {showReview && review ? (
           <InlineDiffView
             projectId={projectId}

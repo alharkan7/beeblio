@@ -911,7 +911,6 @@ a, button {
 .beeblio-tiptap-toolbar {
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
-  box-shadow: 0 1px 3px rgb(15 23 42 / 0.06);
 }
 
 .beeblio-tiptap-select {
@@ -1165,7 +1164,7 @@ a, button {
   overflow-x: hidden;
   overflow-y: auto;
   border: 1px solid var(--border);
-  border-radius: 0.625rem;
+  border-radius: 1rem;
   background: var(--popover);
   color: var(--popover-foreground);
   box-shadow: 0 12px 32px rgb(15 23 42 / 0.18);

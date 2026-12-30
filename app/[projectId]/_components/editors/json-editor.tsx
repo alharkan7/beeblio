@@ -53,7 +53,7 @@ export function JsonEditor({ projectId, file, sourceUrl, onSaved }: WorkspaceEdi
 }
 
 function JsonSource({ value, error, onChange }: { value: string; error?: string; onChange: (value: string) => void }) {
-  return <div className="flex h-full min-h-0 flex-col"><div className="flex h-8 shrink-0 items-center justify-between border-b bg-muted/50 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><span>JSON source</span><span>{value.split("\n").length} lines</span></div><SourceCodeEditor value={value} extension="json" onChange={onChange} />{error ? <div className="border-t bg-destructive/5 px-3 py-2 font-mono text-xs text-destructive">{error}</div> : null}</div>;
+  return <div className="flex h-full min-h-0 flex-col"><div className="flex h-8 shrink-0 items-center justify-between border-b bg-muted/50 px-3 text-[11px] font-medium text-muted-foreground"><span>JSON source</span><span>{value.split("\n").length} lines</span></div><SourceCodeEditor value={value} extension="json" onChange={onChange} />{error ? <div className="border-t bg-destructive/5 px-3 py-2 font-mono text-xs text-destructive">{error}</div> : null}</div>;
 }
 
 function JsonTree({ value, error }: { value: unknown; error?: string }) {
@@ -61,7 +61,7 @@ function JsonTree({ value, error }: { value: unknown; error?: string }) {
   const [version, setVersion] = useState(0);
   if (error) return <EditorError message={`Fix the JSON source to restore the tree view: ${error}`} />;
   const setAll = (next: "all" | "none") => { setExpansion(next); setVersion((current) => current + 1); };
-  return <div className="flex h-full min-h-0 flex-col bg-card"><div className="flex h-8 shrink-0 items-center border-b bg-muted/50 px-3"><span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Structured data</span><div className="ml-auto flex gap-1"><Button size="xs" variant="ghost" onClick={() => setAll("all")}>Expand all</Button><Button size="xs" variant="ghost" onClick={() => setAll("none")}>Collapse all</Button></div></div><div className="min-h-0 flex-1 overflow-auto p-3 font-mono text-xs"><JsonNode key={version} name="root" value={value} depth={0} expansion={expansion} /></div></div>;
+  return <div className="flex h-full min-h-0 flex-col bg-card"><div className="flex h-8 shrink-0 items-center border-b bg-muted/50 px-3"><span className="text-[11px] font-medium text-muted-foreground">Structured data</span><div className="ml-auto flex gap-1"><Button size="xs" variant="ghost" onClick={() => setAll("all")}>Expand all</Button><Button size="xs" variant="ghost" onClick={() => setAll("none")}>Collapse all</Button></div></div><div className="min-h-0 flex-1 overflow-auto p-3 font-mono text-xs"><JsonNode key={version} name="root" value={value} depth={0} expansion={expansion} /></div></div>;
 }
 
 function JsonNode({ name, value, depth, expansion }: { name: string; value: unknown; depth: number; expansion: "default" | "all" | "none" }) {

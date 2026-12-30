@@ -43,7 +43,7 @@ export function PdfViewer({ file, sourceUrl }: WorkspaceEditorProps) {
         <object
           data={`${sourceUrl}#toolbar=1&navpanes=0&view=FitH`}
           type="application/pdf"
-          className="h-full w-full bg-muted"
+          className="file-canvas h-full w-full"
           onLoad={() => setLoaded(true)}
         >
           <div className="flex h-full flex-col items-center justify-center gap-3"><p className="text-sm">Your browser cannot display this PDF.</p><Button asChild size="sm"><a href={sourceUrl} target="_blank" rel="noreferrer">Open PDF</a></Button></div>

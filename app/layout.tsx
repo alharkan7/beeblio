@@ -4,6 +4,7 @@ import { NavigationProgress } from "@/components/navigation-progress";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Providers } from "./providers";
 import "./globals.css";
+import "./app-ui.css";
 
 export const metadata: Metadata = { title: "Beeblio", description: "Research workspace" };
 

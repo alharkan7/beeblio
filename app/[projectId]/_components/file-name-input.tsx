@@ -58,7 +58,7 @@ export function FileNameInput({
   return (
     <div
       className={cn(
-        "flex h-10 w-full items-stretch rounded-xl border border-input bg-card/75 shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_1px_2px_rgb(18_35_48/0.035)] transition-[border-color,box-shadow] hover:border-primary/25 focus-within:border-ring focus-within:bg-card focus-within:ring-[3px] focus-within:ring-ring/15 dark:bg-input/30",
+        "flex h-10 w-full items-stretch rounded-xl border border-input bg-card/75 transition-[border-color,box-shadow] hover:border-primary/25 focus-within:border-ring focus-within:bg-card focus-within:ring-[3px] focus-within:ring-ring/15 dark:bg-input/30",
         disabled && "pointer-events-none opacity-50",
       )}
     >

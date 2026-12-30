@@ -76,10 +76,10 @@ export function LiteratureMap({
     <div className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-card px-3 py-2">
       <div className="mr-auto">
         <p className="text-xs font-medium">Literature Map</p>
-        <p className="text-[10px] text-muted-foreground">{citations.length} Papers · {graph.edges.length} Local Relationships{citationEdges.length ? ` · ${citationEdges.length} Citations` : ""}</p>
+        <p className="text-[11px] text-muted-foreground">{citations.length} Papers · {graph.edges.length} Local Relationships{citationEdges.length ? ` · ${citationEdges.length} Citations` : ""}</p>
       </div>
       {allowEnrichment && filePath.toLowerCase().endsWith(".bib") ? <div className="flex items-center gap-1.5">
-        {enrichment ? <span className={cn("max-w-52 truncate text-[10px]", enrichment.error ? "text-destructive" : "text-muted-foreground")} title={enrichment.error}>{enrichment.error || `${enrichment.resolvedCount}/${enrichment.eligibleCount} DOI Resolved${enrichment.remainingCount ? "" : ""}`}</span> : null}
+        {enrichment ? <span className={cn("max-w-52 truncate text-[11px]", enrichment.error ? "text-destructive" : "text-muted-foreground")} title={enrichment.error}>{enrichment.error || `${enrichment.resolvedCount}/${enrichment.eligibleCount} DOI Resolved${enrichment.remainingCount ? "" : ""}`}</span> : null}
         <Button size="xs" variant="outline" disabled={enriching} onClick={() => void enrich()}>{enriching ? <Loader2 className="animate-spin" /> : enrichment ? <RefreshCw /> : <Network />}{enriching ? "Finding…" : enrichment ? "Refresh Citations" : "Find Citations"}</Button>
       </div> : null}
       {(Object.keys(EDGE_LABELS) as LiteratureMapEdgeKind[]).map((kind) => <button
@@ -91,11 +91,11 @@ export function LiteratureMap({
           if (next.has(kind)) next.delete(kind); else next.add(kind);
           return next;
         })}
-        className={cn("rounded-full border px-2 py-1 text-[10px] transition-colors", edgeKinds.has(kind) ? "border-primary/30 bg-primary/10 text-foreground" : "border-border text-muted-foreground opacity-60")}
+        className={cn("rounded-full border px-2 py-1 text-[11px] transition-colors", edgeKinds.has(kind) ? "border-primary/30 bg-primary/10 text-foreground" : "border-border text-muted-foreground opacity-60")}
       >{EDGE_LABELS[kind]}</button>)}
       <div className="flex items-center rounded-lg border bg-background">
         <Button size="icon-xs" variant="ghost" aria-label="Zoom out" onClick={() => setZoom((value) => Math.max(0.65, value - 0.15))}><ZoomOut /></Button>
-        <span className="w-10 text-center text-[10px] tabular-nums text-muted-foreground">{Math.round(zoom * 100)}%</span>
+        <span className="w-10 text-center text-[11px] tabular-nums text-muted-foreground">{Math.round(zoom * 100)}%</span>
         <Button size="icon-xs" variant="ghost" aria-label="Zoom in" onClick={() => setZoom((value) => Math.min(2, value + 0.15))}><ZoomIn /></Button>
         <Button size="icon-xs" variant="ghost" aria-label="Reset zoom" onClick={() => setZoom(1)}><Focus /></Button>
       </div>
@@ -125,13 +125,13 @@ export function LiteratureMap({
               onClick={() => onOpen(node.id)}
               onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpen(node.id); } }}>
               <circle r={radius} fill={COLORS[node.cluster % COLORS.length]} stroke="white" strokeWidth="2" className="drop-shadow-sm" />
-              <text y={radius + 15} textAnchor="middle" className="select-none fill-foreground text-[10px] font-medium">{nodeLabel(node)}</text>
+              <text y={radius + 15} textAnchor="middle" className="select-none fill-foreground text-[11px] font-medium">{nodeLabel(node)}</text>
               <title>{[node.title || node.id, node.authors, node.year, node.keywords].filter(Boolean).join("\n")}</title>
             </g>;
           })}
         </g>
       </svg>
-      <div className="pointer-events-none absolute bottom-3 right-3 rounded-md border bg-card/80 px-2 py-1 text-[9px] text-muted-foreground backdrop-blur">Click a paper to view its reference</div>
+      <div className="pointer-events-none absolute bottom-3 right-3 rounded-md border bg-card/80 px-2 py-1 text-[11px] text-muted-foreground backdrop-blur">Click a paper to view its reference</div>
     </div>
   </div>;
 }

@@ -79,7 +79,7 @@ export function WelcomeDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close(step === "project" ? "done" : "skipped"))}>
       <DialogContent
-        className="sm:max-w-lg"
+        className="gap-5 p-6 sm:max-w-lg sm:gap-6 sm:p-8"
         onOpenAutoFocus={(event) => event.preventDefault()}
         // A stray click beside the dialog should not skip the whole walkthrough; Esc and Skip do.
         onInteractOutside={(event) => event.preventDefault()}
@@ -89,16 +89,16 @@ export function WelcomeDialog({
           <>
             <DialogHeader className="items-start text-left">
               <img src="/beeblio-mark.svg" alt="" className="mb-2 size-10" />
-              <DialogTitle className="text-xl">Welcome to Beeblio</DialogTitle>
+              <DialogTitle className="app-modal-heading">Welcome to Beeblio</DialogTitle>
               <DialogDescription>A research workspace with an AI assistant. Here is what you can do with it.</DialogDescription>
             </DialogHeader>
-            <ul className="flex flex-col gap-3">
+            <ul className="divide-y border-y">
               {FEATURES.map(({ Icon, title, body }) => (
-                <li key={title} className="flex gap-3 rounded-xl border bg-card p-3">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="size-4" /></span>
+                <li key={title} className="flex gap-3 py-3.5">
+                  <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium">{title}</span>
-                    <span className="block text-xs text-muted-foreground">{body}</span>
+                    <span className="block text-[15px] font-medium">{title}</span>
+                    <span className="mt-0.5 block text-sm leading-5 text-muted-foreground">{body}</span>
                   </span>
                 </li>
               ))}
@@ -113,14 +113,14 @@ export function WelcomeDialog({
         {step === "connect" ? (
           <>
             <DialogHeader className="text-left">
-              <DialogTitle className="text-xl">Connect a Model</DialogTitle>
+              <DialogTitle className="app-modal-heading">Connect a Model</DialogTitle>
               <DialogDescription>
                 Beeblio uses models from OpenRouter, paid with your own key. Pick any model there; its context window is filled in for you.
               </DialogDescription>
             </DialogHeader>
-            {!snapshot && !form.error ? <p className="text-xs text-muted-foreground">Loading…</p> : null}
+            {!snapshot && !form.error ? <p className="text-sm text-muted-foreground" role="status">Loading…</p> : null}
             {snapshot && connected && !setupChanged ? (
-              <p className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-300" role="status">
+              <p className="flex items-center gap-3 rounded-2xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300" role="status">
                 <CircleCheck className="size-4 shrink-0" />
                 <span className="min-w-0 flex-1">Connected to {snapshot.settings.OPENROUTER_MODEL_ID?.value ?? "OpenRouter"}. You can change this later in Settings.</span>
                 {!editingSetup ? <button type="button" className="shrink-0 font-medium underline underline-offset-2" onClick={() => setEditingSetup(true)}>Change</button> : null}
@@ -128,7 +128,7 @@ export function WelcomeDialog({
             ) : null}
             {snapshot && (!connected || editingSetup || setupChanged) ? (
               <form
-                className="flex flex-col gap-3 rounded-lg border p-3"
+                className="flex flex-col gap-4 border-y py-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void saveSetup();
@@ -158,7 +158,7 @@ export function WelcomeDialog({
         {step === "project" ? (
           <>
             <DialogHeader className="text-left">
-              <DialogTitle className="text-xl">{hasProjects ? "Open a Project" : "Create Your First Project"}</DialogTitle>
+              <DialogTitle className="app-modal-heading">{hasProjects ? "Open a Project" : "Create Your First Project"}</DialogTitle>
               <DialogDescription>
                 {hasProjects
                   ? "Open any of your projects; a short tour of the workspace starts there."
@@ -166,7 +166,7 @@ export function WelcomeDialog({
               </DialogDescription>
             </DialogHeader>
             {!connected ? (
-              <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300" role="status">
+              <p className="rounded-2xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300" role="status">
                 The assistant needs a model before it can answer. Use <span className="font-medium">Finish Setup</span> in the account menu when you are ready.
               </p>
             ) : null}

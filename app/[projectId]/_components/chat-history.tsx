@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { ChevronUp, Plus, Search } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, Search } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -99,20 +99,21 @@ export function ChatHistory({
       ref={historyRef}
       open={open}
       onOpenChange={onOpenChange}
-      className="shrink-0 bg-sidebar"
+      className="shrink-0 border-b"
     >
-      <div className="flex h-10 w-full items-center gap-2 border-b pl-0 pr-3 transition-colors hover:bg-accent/55">
+      <div className="flex h-10 w-full items-center max-md:h-12 gap-2 pl-0 pr-3">
         <CollapsibleTrigger asChild>
           <button
             type="button"
-            className="flex h-full flex-1 items-center pl-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="group/history flex h-full flex-1 items-center gap-1.5 pl-4 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
-            <span className="min-w-0 flex-1 text-left">Chat History</span>
-            {unreadCount > 0 ? <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground" aria-live="polite">{finishedCount === unreadCount ? `${unreadCount} Finished` : `${unreadCount} updates`}</span> : null}
-            {runningCount > 0 ? <span className="text-[10px] text-muted-foreground">{runningCount} Running</span> : null}
+            <span>Chat History</span>
+            <ChevronDown aria-hidden="true" className="mr-auto size-3.5 transition-transform group-data-[state=open]/history:rotate-180" />
+            {unreadCount > 0 ? <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground" aria-live="polite">{finishedCount === unreadCount ? `${unreadCount} Finished` : `${unreadCount} updates`}</span> : null}
+            {runningCount > 0 ? <span className="text-xs text-muted-foreground">{runningCount} Running</span> : null}
           </button>
         </CollapsibleTrigger>
-        <Button asChild size="icon-sm" className="shrink-0 rounded-full">
+        <Button asChild size="icon-sm" className="shrink-0 rounded-full max-md:size-10">
           <Link
             href={newConversationHref}
             aria-label="New conversation"
@@ -123,7 +124,7 @@ export function ChatHistory({
         </Button>
       </div>
       <CollapsibleContent>
-        <div className="mb-1.5 flex h-[min(42dvh,22rem)] min-h-0 flex-col rounded-b-xl bg-card shadow-sm">
+        <div className="flex h-[min(42dvh,22rem)] min-h-0 flex-col">
           <div className="shrink-0 p-2.5">
             <div className="relative">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -133,7 +134,7 @@ export function ChatHistory({
                 onChange={(event) => onQueryChange(event.target.value)}
                 placeholder="Search conversations…"
                 aria-label="Search conversations"
-                className="h-8 rounded-lg pl-8 text-xs md:text-xs"
+                className="h-9 rounded-full pl-8 text-[13px] md:text-[13px]"
               />
             </div>
           </div>
@@ -154,7 +155,7 @@ export function ChatHistory({
           </ScrollArea>
           <button
             type="button"
-            className="flex h-5 w-full items-center justify-center rounded-b-xl bg-transparent text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+            className="flex h-7 w-full items-center justify-center bg-transparent text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
             onClick={() => onOpenChange(false)}
             aria-label="Close chat history"
           >

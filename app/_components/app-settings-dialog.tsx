@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { ArrowUpRight, CircleAlert, CircleCheck, ChevronRight, Loader2, RefreshCw, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -39,6 +39,9 @@ const HELP_LINKS: Partial<Record<SettingName, { href: string; label: string }>> 
 };
 
 type FieldError = { message: string; field?: SettingName };
+
+const sectionTriggerClass = "flex w-full items-center justify-between gap-4 rounded-md py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const sectionChevronClass = "size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/section:rotate-90";
 
 /** Plain values start as the current value, so an untouched field is never sent back. */
 function initialDrafts(snapshot: SettingsSnapshot): Partial<Record<SettingName, string>> {
@@ -139,71 +142,75 @@ export function AppSettingsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-h-[85vh] overflow-y-auto sm:max-w-xl"
+        className="grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-xl"
         onOpenAutoFocus={(event) => event.preventDefault()}
       >
-        <DialogHeader>
-          <DialogTitle>Settings</DialogTitle>
-          <DialogDescription className="text-xs">
+        <DialogHeader className="mx-6 pb-5 pt-6 sm:mx-8 sm:pb-6 sm:pt-8">
+          <DialogTitle className="app-modal-heading">Settings</DialogTitle>
+          <DialogDescription>
             These settings apply to every project on this computer and take effect right away.
           </DialogDescription>
         </DialogHeader>
-        {snapshot?.missingRequired.length ? (
-          <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300" role="status">
-            To start chatting, add: {snapshot.missingRequired.join(", ")}.
-          </p>
-        ) : null}
         <form
           onSubmit={(event) => {
             event.preventDefault();
             if (hasChanges) void apply(changes, "save", "Settings saved");
           }}
-          className="flex flex-col gap-5"
+          className="flex min-h-0 min-w-0 flex-col"
           aria-busy={!snapshot}
           // The server validates every field and reports problems inline; the
           // browser's own email check would block that with a different message.
           noValidate
         >
-          {!snapshot && !error ? <p className="text-xs text-muted-foreground">Loading…</p> : null}
-          {snapshot ? SETTING_GROUPS.map((group) => {
-            const settings = SETTINGS.filter((setting) => setting.group === group.id);
-            const fields = settings.map((setting) => <SettingField key={setting.name} setting={setting} {...fieldProps} />);
-            const heading = (
-              <div className="min-w-0 text-left">
-                <p className="text-xs font-medium">{group.label}</p>
-                <p className="text-[11px] text-muted-foreground">{group.description}</p>
-              </div>
-            );
-            if (!group.optional) {
-              return (
-                <section key={group.id} className="flex flex-col gap-3" aria-label={group.label}>
-                  {heading}
-                  <div className="flex flex-col gap-3 rounded-lg border p-3">{fields}</div>
-                </section>
-              );
-            }
-            // Optional groups start open only when something in them is already set.
-            const inUse = settings.some((setting) => snapshot.settings[setting.name]?.source);
-            return (
-              <Collapsible key={group.id} defaultOpen={inUse} className="group/section flex flex-col gap-3">
-                <CollapsibleTrigger className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20">
-                  <ChevronRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/section:rotate-90" aria-hidden="true" />
-                  {heading}
-                </CollapsibleTrigger>
-                <CollapsibleContent className="flex flex-col gap-3 rounded-lg border p-3">{fields}</CollapsibleContent>
-              </Collapsible>
-            );
-          }) : null}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 sm:px-8">
+            {snapshot?.missingRequired.length ? (
+              <p className="mb-4 rounded-2xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300" role="status">
+                To start chatting, add: {snapshot.missingRequired.join(", ")}.
+              </p>
+            ) : null}
+            <div className="divide-y border-t">
+              {!snapshot && !error ? <p className="py-4 text-sm text-muted-foreground" role="status">Loading…</p> : null}
+              {snapshot ? SETTING_GROUPS.map((group) => {
+                const settings = SETTINGS.filter((setting) => setting.group === group.id);
+                const fields = settings.map((setting) => <SettingField key={setting.name} setting={setting} {...fieldProps} />);
+                const heading = (
+                  <span className="min-w-0 text-left">
+                    <span className="app-panel-title block">{group.label}</span>
+                    <span className="mt-1 block text-sm text-muted-foreground">{group.description}</span>
+                  </span>
+                );
+                if (!group.optional) {
+                  return (
+                    <section key={group.id} className="flex flex-col gap-4 py-4" aria-label={group.label}>
+                      {heading}
+                      <div className="flex flex-col gap-4">{fields}</div>
+                    </section>
+                  );
+                }
+                // Optional groups start open only when something in them is already set.
+                const inUse = settings.some((setting) => snapshot.settings[setting.name]?.source);
+                return (
+                  <Collapsible key={group.id} defaultOpen={inUse} className="group/section">
+                    <CollapsibleTrigger className={sectionTriggerClass}>
+                      {heading}
+                      <ChevronRight className={sectionChevronClass} aria-hidden="true" />
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="flex flex-col gap-4 pb-5">{fields}</CollapsibleContent>
+                  </Collapsible>
+                );
+              }) : null}
 
-          {snapshot ? <SystemToolsSection /> : null}
+              {snapshot ? <SystemToolsSection /> : null}
+            </div>
 
-          {/* Repeated here because the field it belongs to may be in a collapsed section. */}
-          {error ? <p className="text-xs text-destructive" role="alert">{error.message}</p> : null}
-          <DialogFooter className="sticky bottom-0 -mx-1 bg-background/95 px-1 pt-2 backdrop-blur">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
+            {/* Repeated here because the field it belongs to may be in a collapsed section. */}
+            {error ? <p className="pb-4 text-sm text-destructive" role="alert">{error.message}</p> : null}
+          </div>
+          <DialogFooter className="shrink-0 flex-row justify-end border-t bg-card px-6 py-4 sm:px-8">
+            <Button type="button" variant="ghost" size="lg" onClick={() => onOpenChange(false)} disabled={busy}>
               Done
             </Button>
-            <Button type="submit" disabled={busy || !hasChanges}>
+            <Button type="submit" size="lg" disabled={busy || !hasChanges}>
               {pending === "save" ? <Loader2 className="animate-spin" /> : <Save />}
               Save
             </Button>
@@ -235,7 +242,7 @@ export function SettingField({
 }) {
   const name = setting.name as SettingName;
   const status = snapshot?.settings[name];
-  const id = `setting-${name}`;
+  const id = useId();
   const secret = setting.kind === "secret";
   const draft = drafts[name] ?? "";
   const missing = setting.required && !status?.source && !draft.trim();
@@ -246,11 +253,11 @@ export function SettingField({
     <div className="flex flex-col gap-1.5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <Label htmlFor={id} className="text-xs font-medium">
+          <Label htmlFor={id} className="text-sm font-medium">
             {setting.label}
-            {missing ? <span className="ml-1.5 text-[11px] font-normal text-amber-700 dark:text-amber-400">Required</span> : null}
+            {missing ? <span className="ml-1.5 text-xs font-normal text-amber-700 dark:text-amber-400">Required</span> : null}
           </Label>
-          <p className="text-[11px] text-muted-foreground">
+          <p id={`${id}-help`} className="mt-1 text-sm leading-5 text-muted-foreground">
             {setting.help}
             {link ? (
               <>
@@ -273,14 +280,14 @@ export function SettingField({
         id={id}
         type={secret ? "password" : setting.kind === "email" ? "email" : "text"}
         inputMode={setting.kind === "integer" ? "numeric" : undefined}
-        className="h-9 text-xs md:text-xs"
+        className="h-11 md:text-[15px]"
         value={draft}
         placeholder={secret && status?.source ? "Enter a New Key (Replacing .env values)" : setting.placeholder}
         autoComplete="off"
         spellCheck={false}
         disabled={busy}
         aria-invalid={fieldError ? true : undefined}
-        aria-describedby={fieldError ? `${id}-error` : undefined}
+        aria-describedby={fieldError ? `${id}-help ${id}-error` : `${id}-help`}
         onChange={(event) => setDraft(name, event.target.value)}
       />
       {fieldError ? <p id={`${id}-error`} className="text-xs text-destructive">{fieldError}</p> : null}
@@ -318,31 +325,31 @@ function SystemToolsSection() {
         setOpen(next);
         if (next && !tools && !checking) void check();
       }}
-      className="group/section flex flex-col gap-3"
+      className="group/section"
     >
-      <CollapsibleTrigger className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20">
-        <ChevronRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/section:rotate-90" aria-hidden="true" />
-        <div className="min-w-0 text-left">
-          <p className="text-xs font-medium">System Tools</p>
-          <p className="text-[11px] text-muted-foreground">Programs on this computer that the agent runs.{tools ? ` ${missing ? `${missing} missing.` : "All found."}` : ""}</p>
-        </div>
+      <CollapsibleTrigger className={sectionTriggerClass}>
+        <span className="min-w-0">
+          <span className="app-panel-title block">System Tools</span>
+          <span className="mt-1 block text-sm text-muted-foreground">Programs on this computer that the agent runs.{tools ? ` ${missing ? `${missing} missing.` : "All found."}` : ""}</span>
+        </span>
+        <ChevronRight className={sectionChevronClass} aria-hidden="true" />
       </CollapsibleTrigger>
-      <CollapsibleContent className="flex flex-col gap-3 rounded-lg border p-3">
+      <CollapsibleContent className="flex flex-col gap-3 pb-5">
         {checking && !tools ? <p className="text-xs text-muted-foreground">Checking…</p> : null}
         {failed ? <p className="text-xs text-destructive" role="alert">The tools could not be checked. Try again.</p> : null}
         {tools ? (
-          <ul className="flex flex-col gap-2.5" aria-label="System tools">
+          <ul className="divide-y border-y" aria-label="System tools">
             {tools.map((tool) => (
-              <li key={tool.id} className="flex gap-2">
+              <li key={tool.id} className="flex gap-3 py-3">
                 {tool.found ? <CircleCheck className="mt-0.5 size-3.5 shrink-0 text-emerald-600" aria-label="Found" /> : <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-amber-600" aria-label="Missing" />}
-                <div className="min-w-0 text-xs">
+                <div className="min-w-0 text-sm">
                   <p className="font-medium">
                     {tool.label}
                     {tool.detail ? <span className="ml-1.5 font-normal text-muted-foreground">{tool.detail}</span> : null}
                   </p>
-                  <p className="text-[11px] text-muted-foreground">{tool.purpose}</p>
+                  <p className="text-sm text-muted-foreground">{tool.purpose}</p>
                   {tool.hint ? (
-                    <p className="text-[11px]">
+                    <p className="mt-1 break-words text-xs">
                       {/* A hint with a link is the link; one with a command shows the command to copy. */}
                       {tool.hint.href ? (
                         <a href={tool.hint.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary">

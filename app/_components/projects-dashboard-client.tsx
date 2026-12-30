@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronDown, Clock3, FolderOpen, MessageSquareText, Search, Plus } from "lucide-react";
+import { ArrowRight, ChevronDown, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { CreateProjectForm } from "./create-project-form";
 import { ProjectCardMenu } from "./project-card-menu";
@@ -28,7 +28,7 @@ interface RecentSession {
 }
 
 function formatActivityDate(value: Date) {
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(undefined, {
     month: "short",
     day: "numeric",
     year: new Date(value).getFullYear() === new Date().getFullYear() ? undefined : "numeric",
@@ -53,7 +53,7 @@ function ProjectDescription({ project }: { project: WorkspaceProject }) {
   const description = (
     <p
       ref={descriptionRef}
-      className="mb-4 line-clamp-2 text-xs leading-5 text-muted-foreground"
+      className="mt-1.5 line-clamp-2 break-words max-w-2xl text-[15px] leading-6 text-muted-foreground"
     >
       {project.description}
     </p>
@@ -64,12 +64,12 @@ function ProjectDescription({ project }: { project: WorkspaceProject }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        {/* The full-card overlay link already owns focus; this trigger only needs
+        {/* The project row link already owns focus; this trigger only needs
             hover, so it reuses the href and skips an extra tab stop. */}
         <Link
           href={`/${project.slug}`}
           tabIndex={-1}
-          className="pointer-events-auto"
+          className="pointer-events-auto block w-fit"
         >
           {description}
         </Link>
@@ -79,24 +79,59 @@ function ProjectDescription({ project }: { project: WorkspaceProject }) {
   );
 }
 
-function NewProjectCard() {
+/** The project worked on last: the one with the newest task, or a project created or edited since. */
+function latestProjectOf(projects: WorkspaceProject[], sessions: RecentSession[]) {
+  const [session] = sessions;
+  const [edited] = projects;
+  const active = session && projects.find((project) => project.slug === session.projectSlug);
+  if (!active) return edited ? { project: edited, activeAt: edited.updatedAt } : undefined;
+  return new Date(edited.updatedAt) > new Date(session.lastActiveAt)
+    ? { project: edited, activeAt: edited.updatedAt }
+    : { project: active, activeAt: session.lastActiveAt };
+}
+
+/** One click back into the latest project, which opens on a new chat. */
+function LatestProjectPanel({ project, activeAt }: { project: WorkspaceProject; activeAt: Date }) {
   return (
-    <CreateProjectForm
-      customTrigger={
-        <Card
-          role="button"
-          tabIndex={0}
-          className="group relative flex min-h-56 cursor-pointer flex-col items-center justify-center gap-0 overflow-hidden rounded-[1.75rem] border-2 border-dashed border-primary/45 bg-transparent shadow-none transition-[transform,background-color] duration-200 hover:-translate-y-1 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
-        >
-          <div className="relative z-10 flex flex-col items-center gap-3">
-            <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-transform group-hover:-translate-y-0.5"><Plus className="size-6" strokeWidth={1.7} /></span>
-            <span className="text-lg font-bold tracking-tight text-foreground">New Project</span>
-          </div>
-        </Card>
-      }
-    />
+    <Link href={`/${project.slug}`} className="app-inverse group flex min-h-60 min-w-0 flex-1 flex-col rounded-3xl p-7 sm:min-h-72 sm:p-9">
+      <span className="flex items-baseline justify-between gap-6 text-[15px] tabular-nums text-muted-foreground">
+        <span>{project.activeSessionCount} {project.activeSessionCount === 1 ? "task" : "tasks"}</span>
+        <span className="shrink-0" suppressHydrationWarning>{formatActivityDate(activeAt)}</span>
+      </span>
+      <span className="mt-auto block pt-10">
+        <span className="line-clamp-3 break-words text-pretty text-[1.75rem] font-medium leading-[1.15] tracking-[-0.025em] sm:text-4xl sm:leading-[1.12]">
+          {project.name}
+        </span>
+        {project.description ? (
+          <span className="mt-3 line-clamp-2 max-w-lg text-[15px] leading-6 text-muted-foreground">{project.description}</span>
+        ) : null}
+      </span>
+      <span className="mt-7 inline-flex h-11 w-fit items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground">
+        Open Project
+        <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+      </span>
+    </Link>
   );
 }
+
+function TaskRow({ session, className }: { session: RecentSession; className?: string }) {
+  return (
+    <li className={cn("border-t", className)}>
+      <Link href={`/${session.projectSlug}/${session.id}`} className="group flex items-baseline justify-between gap-6 py-4">
+        <span className="min-w-0">
+          <span className="block truncate text-base font-medium leading-6 transition-colors group-hover:text-primary">
+            {session.title || "Untitled conversation"}
+          </span>
+          <span className="mt-0.5 block truncate text-sm text-muted-foreground">{session.projectName}</span>
+        </span>
+        <span className="shrink-0 text-sm text-muted-foreground" suppressHydrationWarning>{formatActivityDate(session.lastActiveAt)}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** Phones start with a short task list so projects stay within reach. */
+const mobileTaskRows = 2;
 
 export function ProjectsDashboardClient({
   initialProjects,
@@ -108,9 +143,9 @@ export function ProjectsDashboardClient({
   const [query, setQuery] = useState("");
   const [recentTasksOpen, setRecentTasksOpen] = useState(false);
 
-  const lowerQ = query.toLowerCase();
+  const lowerQ = query.trim().toLowerCase();
   const filteredProjects = initialProjects.filter(p => 
-    p.name.toLowerCase().includes(lowerQ) || 
+    p.name.toLowerCase().includes(lowerQ) ||
     (p.description?.toLowerCase().includes(lowerQ))
   );
 
@@ -119,135 +154,130 @@ export function ProjectsDashboardClient({
     s.projectName.toLowerCase().includes(lowerQ)
   );
 
+  // Searching is about the matches, so the latest-project panel steps aside.
+  const latest = lowerQ ? undefined : latestProjectOf(initialProjects, recentSessions);
+
   return (
     <>
-      <section className="mb-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-[-0.045em] sm:text-[2.15rem]">Your Projects</h1>
-          {/* <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Organize files, sources, and conversations around each research focus.
-          </p> */}
-        </div>
+      <section className="mb-12 flex flex-col gap-6 sm:mb-14 md:flex-row md:items-end md:justify-between">
+        <h1 className="app-h1">Workspace</h1>
 
-        <div className="flex w-full items-center gap-2 lg:w-auto">
-          <div className="group/search relative min-w-0 flex-1 lg:w-80">
-            <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within/search:text-primary" />
+        <div className="flex w-full items-center gap-2 md:w-auto">
+          <div data-tour="project-search" className="group/search relative min-w-0 flex-1 md:w-72 lg:w-80">
+            <Search className="absolute left-4 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within/search:text-primary" />
             <Input
               type="search"
               placeholder="Search Projects"
-              aria-label="Search Projects"
-              className="pl-10"
+              aria-label="Search projects and recent tasks"
+              className="h-11 rounded-full bg-card pl-11 shadow-none md:text-[15px]"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <CreateProjectForm />
+          <div data-tour="create-project"><CreateProjectForm /></div>
         </div>
       </section>
 
-      {filteredSessions.length > 0 && (
-        <section className="mb-10" aria-labelledby="recent-work-heading">
-          <button
-            type="button"
-            onClick={() => setRecentTasksOpen((value) => !value)}
-            aria-expanded={recentTasksOpen}
-            aria-controls="recent-tasks-list"
-            aria-label={recentTasksOpen ? "Hide recent tasks" : "Show recent tasks"}
-            className="-mx-2 mb-3 flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 sm:hidden"
-          >
-            <span className="text-sm font-semibold tracking-[-0.01em]">Recent Tasks</span>
-            <ChevronDown
-              className={cn(
-                "size-4 shrink-0 text-muted-foreground transition-transform duration-200",
-                recentTasksOpen && "rotate-180",
-              )}
-            />
-          </button>
-          <div className="mb-3 hidden sm:block">
-            <h2 id="recent-work-heading" className="text-sm font-semibold tracking-[-0.01em]">
-              Recent Tasks
-            </h2>
-            {/* <p className="mt-0.5 text-xs text-muted-foreground">Jump back into a recent conversation.</p> */}
-          </div>
-          <div
-            id="recent-tasks-list"
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5"
-          >
-            {filteredSessions.map((session, index) => (
-              <Link
-                key={session.id}
-                href={`/${session.projectSlug}/${session.id}`}
-                className={cn("group flex min-h-28 min-w-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-card p-3.5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/25", index > 0 && !recentTasksOpen && "max-sm:hidden")}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <MessageSquareText className="size-4 text-primary" strokeWidth={1.7} />
-                  <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" strokeWidth={1.7} />
-                </div>
-                <p className="mt-2 line-clamp-2 min-w-0 text-sm font-semibold leading-5">{session.title || "Untitled conversation"}</p>
-                <div className="mt-auto flex items-center justify-between gap-2 pt-2 text-[10px] text-muted-foreground">
-                  <span className="truncate font-medium">{session.projectName}</span>
-                  <span className="shrink-0" suppressHydrationWarning>{formatActivityDate(session.lastActiveAt)}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      {latest || filteredSessions.length > 0 ? (
+        <div className={cn("mb-16 grid gap-x-14 gap-y-12 sm:mb-20", latest && filteredSessions.length > 0 && "lg:grid-cols-2")}>
+          {latest ? (
+            <section className="flex min-w-0 flex-col" aria-labelledby="latest-project-heading">
+              <h2 id="latest-project-heading" className="app-h2 mb-5">Latest Project</h2>
+              <LatestProjectPanel {...latest} />
+            </section>
+          ) : null}
+          {filteredSessions.length > 0 ? (
+            <section data-tour="recent-tasks" className="min-w-0" aria-labelledby="recent-work-heading">
+              <h2 id="recent-work-heading" className="app-h2 mb-5">Recent Tasks</h2>
+              <ul id="recent-tasks-list" className="border-b">
+                {filteredSessions.map((session, index) => (
+                  <TaskRow
+                    key={session.id}
+                    session={session}
+                    className={index >= mobileTaskRows && !recentTasksOpen && !lowerQ ? "max-sm:hidden" : undefined}
+                  />
+                ))}
+              </ul>
+              {filteredSessions.length > mobileTaskRows && !lowerQ ? (
+                <button
+                  type="button"
+                  onClick={() => setRecentTasksOpen((value) => !value)}
+                  aria-expanded={recentTasksOpen}
+                  aria-controls="recent-tasks-list"
+                  className="flex h-12 w-full items-center justify-between text-[15px] font-medium text-primary sm:hidden"
+                >
+                  {recentTasksOpen ? "Show Fewer Tasks" : "Show More Tasks"}
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn("size-4 transition-transform duration-200", recentTasksOpen && "rotate-180")}
+                  />
+                </button>
+              ) : null}
+            </section>
+          ) : null}
+        </div>
+      ) : null}
 
       {initialProjects.length > 0 && (
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold tracking-[-0.01em]">All Projects</h2>
-          <span className="text-xs tabular-nums text-muted-foreground">
+        <div className="mb-5 flex items-baseline justify-between">
+          <h2 className="app-h2">Projects</h2>
+          <span className="text-sm tabular-nums text-muted-foreground">
             {filteredProjects.length} {filteredProjects.length === 1 ? "Project" : "Projects"}
           </span>
         </div>
       )}
 
-      {initialProjects.length === 0 && !query ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          <NewProjectCard />
-        </div>
-      ) : filteredProjects.length === 0 ? (
-        <div className="flex min-h-80 flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-primary/20 bg-card/45 px-6 text-center shadow-[inset_0_1px_0_rgb(255_255_255/0.5)]">
-          <div className="mb-4 flex size-12 items-center justify-center rounded-2xl border border-primary/15 bg-primary/[0.06] text-primary shadow-sm"><FolderOpen className="size-5" /></div>
-          <h3 className="text-base font-semibold">No Matches Found</h3>
-          <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-            Try adjusting your search query.
+      {filteredProjects.length === 0 ? (
+        <div className="app-tint flex min-h-64 flex-col items-center justify-center rounded-3xl px-6 py-14 text-center">
+          <h3 className="text-xl font-medium tracking-[-0.02em]">{lowerQ ? "No Projects Match" : "No Projects Yet"}</h3>
+          <p className="mt-2 max-w-sm text-[15px] leading-6 text-muted-foreground">
+            {lowerQ
+              ? filteredSessions.length > 0
+                ? "Matching tasks are listed above."
+                : `Nothing found for “${query.trim()}”.`
+              : "Create your first research project to get started."}
           </p>
+          <div className="mt-6">
+            {lowerQ
+              ? <Button type="button" variant="outline" onClick={() => setQuery("")}>Clear Search</Button>
+              : <CreateProjectForm />}
+          </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {filteredProjects.map((project) => (
-            <Card key={project.id} className="group relative flex min-h-56 flex-col gap-0 overflow-hidden rounded-[1.75rem] border-border/80 bg-card py-0 shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg focus-within:border-primary">
+        <ul className="border-b">
+          {filteredProjects.map((project, index) => (
+            <li
+              data-tour={index === 0 ? "project-card" : undefined}
+              key={project.id}
+              className="group relative flex items-start gap-4 border-t py-6 sm:py-7 md:items-center"
+            >
               <Link
                 href={`/${project.slug}`}
                 aria-label={`Open ${project.name} workspace`}
-                className="absolute inset-0 z-0 rounded-[inherit] focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/25"
+                className="absolute inset-0 z-0"
               />
-              <div className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-              <CardHeader className="pointer-events-none relative z-[1] px-6 pb-2 pt-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex size-10 items-center justify-center rounded-xl border border-primary/10 bg-primary/[0.07] text-primary"><FolderOpen className="size-[18px]" strokeWidth={1.8} /></div>
-                  <div className="pointer-events-auto relative z-10">
-                    <ProjectCardMenu project={{ id: project.id, name: project.name, description: project.description }} />
+              <div className="pointer-events-none relative z-[1] flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:items-center md:gap-10">
+                <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <h3 className="line-clamp-2 min-w-0 break-words text-xl font-medium leading-snug tracking-[-0.02em] transition-colors group-hover:text-primary">
+                      {project.name}
+                    </h3>
                   </div>
+                  {project.description && <ProjectDescription project={project} />}
                 </div>
-                <div className="mt-6 flex min-w-0 items-center gap-2">
-                  <CardTitle className="line-clamp-2 min-w-0 flex-1 text-xl font-bold leading-tight tracking-[-0.04em]">{project.name}</CardTitle>
+                <div className="flex shrink-0 gap-x-5 text-sm tabular-nums text-muted-foreground md:gap-x-0">
+                  <span className="md:w-24">
+                    {project.activeSessionCount} {project.activeSessionCount === 1 ? "task" : "tasks"}
+                  </span>
+                  <span className="md:w-36 md:text-right" suppressHydrationWarning>Updated {formatActivityDate(project.updatedAt)}</span>
                 </div>
-                {/* <CardDescription className="mt-1.5 truncate font-mono text-[10px] uppercase tracking-[0.08em]">{project.slug}</CardDescription> */}
-              </CardHeader>
-              <CardContent className="pointer-events-none relative z-[1] flex flex-1 flex-col px-6 pb-5">
-                {project.description && <ProjectDescription project={project} />}
-                <div className="mt-auto flex items-center justify-between gap-3 border-t pt-3 text-[11px] text-muted-foreground">
-                  <span className="flex items-center gap-1.5" suppressHydrationWarning><Clock3 className="size-3" /> {formatActivityDate(project.updatedAt)}</span>
-                  <span className="flex items-center gap-1 font-semibold text-foreground">Open <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" /></span>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div className="relative z-10 max-md:-mt-1.5">
+                <ProjectCardMenu project={{ id: project.id, name: project.name, description: project.description }} />
+              </div>
+            </li>
           ))}
-          {!query && <NewProjectCard />}
-        </div>
+        </ul>
       )}
     </>
   );

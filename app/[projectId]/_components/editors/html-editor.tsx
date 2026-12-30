@@ -87,7 +87,7 @@ export function HtmlEditor({ projectId, file, sourceUrl, onSaved }: WorkspaceEdi
 function HtmlSource({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-8 shrink-0 items-center justify-between border-b bg-muted/50 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="flex h-8 shrink-0 items-center justify-between border-b bg-muted/50 px-3 text-[11px] font-medium text-muted-foreground">
         <span>HTML source</span>
         <span>{value.split("\n").length} lines</span>
       </div>
@@ -114,7 +114,7 @@ function HtmlPreview({ fileName, html, viewport }: { fileName: string; html: str
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-muted/30">
+    <div className="file-canvas flex h-full min-h-0 flex-col">
       <div className={`min-h-0 flex-1 overflow-auto ${viewport === "desktop" ? "p-0" : "p-4"}`}>
         <iframe
           title={`Preview of ${fileName}`}

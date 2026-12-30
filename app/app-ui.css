@@ -1,0 +1,266 @@
+/* Shared appearance for the local dashboard and project workspace.
+   The route markers scope the styles on body so portalled controls inherit them. */
+
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("./fonts/figtree-latin-ext.woff2") format("woff2");
+  unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("./fonts/figtree-latin.woff2") format("woff2");
+  unicode-range: U+??, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+body:has(.app-ui, .app-workspace) {
+  --font-sans: Figtree, ui-sans-serif, system-ui, sans-serif;
+  --muted-foreground: oklch(0.46 0.028 243);
+  --app-hero: oklch(0.957 0.016 235);
+  --app-select: oklch(0.925 0.032 238);
+  --app-deep: oklch(0.36 0.08 245);
+}
+
+.dark body:has(.app-ui, .app-workspace) {
+  --muted-foreground: oklch(0.73 0.022 240);
+  --app-hero: oklch(0.215 0.024 248);
+  --app-select: oklch(0.32 0.055 245);
+  --app-deep: oklch(0.33 0.07 246);
+}
+
+/* Keep surrounding chrome neutral, including editor gutters, grid headers,
+   and cards built from the shared surface tokens. */
+body:has(.app-workspace) {
+  --app-hero: oklch(0.973 0.002 250);
+}
+
+html:not(.dark) body:has(.app-workspace) {
+  --background: oklch(0.982 0.002 250);
+  --card: white;
+  --popover: var(--card);
+  --muted: oklch(0.942 0.004 250);
+  --secondary: var(--muted);
+  --border: oklch(0.899 0.006 250);
+  --input: oklch(0.875 0.008 250);
+  --primary-foreground: white;
+}
+
+.dark body:has(.app-workspace) {
+  --app-hero: oklch(0.185 0.013 250);
+}
+
+/* Space around documents and media. Also used by the read-only share viewer. */
+:root {
+  --file-canvas: oklch(0.951 0.005 250);
+}
+
+.dark {
+  --file-canvas: oklch(0.165 0.012 250);
+}
+
+.file-canvas {
+  background-color: var(--file-canvas);
+}
+
+.app-ui {
+  background: linear-gradient(to bottom, var(--app-hero), var(--background) 26rem);
+}
+
+/* ---- type ---- */
+.app-h1,
+.app-h2 {
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.app-h1 {
+  font-size: clamp(2.25rem, 1.9rem + 1.5vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.app-h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+}
+
+/* ---- actions ----
+   Matched by variant and size: a dialog or menu trigger replaces data-slot. */
+body:has(.app-ui, .app-workspace) :is([data-variant][data-size], [data-slot="select-trigger"]) {
+  border-radius: 999px;
+}
+
+body:has(.app-ui, .app-workspace) :is([data-variant][data-size], [data-slot="select-trigger"]):not(.ring-2) {
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  body:has(.app-ui, .app-workspace) [data-variant][data-size]:hover:not(:active) {
+    translate: none;
+  }
+}
+
+.app-ui :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Pills drop their shadow, which is also what draws the default focus ring.
+   Inset in the workspace, where scrolling panels would clip an outer one. */
+body:has(.app-ui, .app-workspace) :is([data-variant][data-size], [data-slot="select-trigger"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+body:has(.app-ui, .app-workspace) [data-variant="default"][data-size]:focus-visible {
+  outline-offset: 2px;
+}
+
+/* ---- surfaces ---- */
+.app-tint {
+  background: var(--app-hero);
+}
+
+/* The one saturated surface per page. It re-points the theme tokens, so any
+   component inside keeps its classes and still reads on deep blue. */
+.app-ui .app-inverse {
+  --foreground: oklch(0.975 0.008 235);
+  --muted-foreground: oklch(0.86 0.028 235);
+  --primary: oklch(0.945 0.025 235);
+  --primary-foreground: oklch(0.32 0.08 245);
+  --border: oklch(0.95 0.02 235 / 24%);
+  border-color: transparent;
+  background: var(--app-deep);
+  box-shadow: none;
+  color: var(--foreground);
+}
+
+@media (hover: hover) {
+  .app-ui a.app-inverse {
+    transition: background-color 160ms ease-out;
+  }
+
+  .app-ui a.app-inverse:hover {
+    background: color-mix(in oklab, var(--app-deep) 92%, white);
+  }
+}
+
+/* The selected item in a list, rail, or tab group. */
+.app-selected {
+  background: var(--app-select);
+}
+
+/* ---- project workspace ---- */
+.app-workspace,
+.app-frame {
+  --sidebar: var(--app-hero);
+}
+
+/* Rail, side panel, tab strip, and status bar. Hover and field colours step up
+   from the tint, since the default greys vanish on it. */
+.app-frame {
+  --muted: oklch(0.935 0.003 250);
+  --accent: oklch(0.935 0.004 250);
+  --border: oklch(0.905 0.004 250);
+  background: var(--app-hero);
+}
+
+.dark .app-frame {
+  --muted: oklch(0.265 0.015 250);
+  --accent: oklch(0.28 0.016 250);
+  --border: oklch(0.45 0.01 250 / 45%);
+}
+
+/* Fields and hovered rows need to lift off the dark frame. The tab strip keeps the plain
+   card colour, because its active tab joins onto the editor below. */
+.dark .app-frame:not(.app-tabs) {
+  --card: oklch(0.255 0.015 250);
+}
+
+.app-panel-title {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+/* Portalled dialogs share the same surface, fields, and type as the workspace. */
+body:has(.app-ui, .app-workspace) :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  max-block-size: calc(100dvh - 2rem);
+  overscroll-behavior: contain;
+  border-radius: 1.5rem;
+  background: var(--card);
+  box-shadow: 0 16px 48px oklch(0.16 0.018 250 / 18%);
+}
+
+body:has(.app-ui, .app-workspace) :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):not(.overflow-hidden) {
+  overflow-y: auto;
+}
+
+body:has(.app-ui, .app-workspace) :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"]) {
+  text-align: start;
+}
+
+body:has(.app-ui, .app-workspace) [data-slot="dialog-header"]:not(.sr-only) {
+  padding-inline-end: 1.25rem;
+}
+
+body:has(.app-ui, .app-workspace) :is([data-slot="dialog-title"], [data-slot="alert-dialog-title"]):not(.sr-only) {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+body:has(.app-ui, .app-workspace) [data-slot="dialog-title"].app-modal-heading {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+  letter-spacing: -0.028em;
+}
+
+body:has(.app-ui, .app-workspace) :is([data-slot="dialog-description"], [data-slot="alert-dialog-description"]) {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+body:has(.app-ui, .app-workspace) :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"]) :is([data-slot="input"], [data-slot="textarea"]) {
+  box-shadow: none;
+}
+
+body:has(.app-ui, .app-workspace) :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"]) :is([data-slot="input"], [data-slot="textarea"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+}
+
+body:has(.app-ui, .app-workspace) :is([data-slot="dialog-close"], [data-slot="sheet-close"]) {
+  border-radius: 999px;
+}
+
+body:has(.app-ui, .app-workspace) :is(
+  [data-slot="dropdown-menu-content"],
+  [data-slot="context-menu-content"],
+  [data-slot="popover-content"],
+  [data-slot="select-content"]
+) {
+  border-radius: 1rem;
+}
+
+body:has(.app-ui, .app-workspace) :is([data-slot="dropdown-menu-item"], [data-slot="context-menu-item"], [data-slot="select-item"]) {
+  border-radius: 0.5rem;
+}
+
+body:has(.app-workspace) [data-slot="command-item"][data-selected="true"] {
+  background: var(--app-select);
+  color: var(--foreground);
+}
+
+body:has(.app-workspace) [data-slot="popover-content"].app-tour-card {
+  border-radius: 1.5rem;
+  box-shadow: 0 16px 48px oklch(0.16 0.018 250 / 22%);
+}

@@ -245,24 +245,24 @@ export function MatrixTargetDialog({
                 key={target.path}
                 type="button"
                 variant="outline"
-                className="h-auto w-full justify-start px-3 py-2.5"
+                className="h-auto w-full justify-start rounded-2xl! px-3 py-2.5"
                 disabled={saving || creating}
                 onClick={() => onPick(target.path)}
               >
                 <Table2 className="size-4 shrink-0 text-primary" />
                 <span className="ml-1 min-w-0 flex-1 text-left">
                   <span className="block truncate text-xs font-medium">{target.name}</span>
-                  <span className="block truncate text-[10px] text-muted-foreground">{target.path}</span>
+                  <span className="block truncate text-[11px] text-muted-foreground">{target.path}</span>
                 </span>
                 {target.isDefault ? (
-                  <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-primary">Default</span>
+                  <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">Default</span>
                 ) : null}
                 {saving && savingPath === target.path ? (
-                  <span role="status" className="flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
+                  <span role="status" className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
                     <Loader2 className="size-3 animate-spin" />Adding…
                   </span>
                 ) : added ? (
-                  <span className="flex shrink-0 items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-emerald-700 dark:text-emerald-400">
+                  <span className="flex shrink-0 items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-emerald-700 dark:text-emerald-400">
                     <Check className="size-3" />Added
                   </span>
                 ) : null}

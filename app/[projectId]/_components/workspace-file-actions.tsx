@@ -383,18 +383,18 @@ export function WorkspaceFileActions({
       <Dialog open={moveOpen} onOpenChange={setMoveOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>Move to…</DialogTitle><DialogDescription>Choose a destination for {file.name}.</DialogDescription></DialogHeader>
-          <div className="overflow-hidden rounded-xl border">
-            <div className="flex h-9 items-center gap-1 overflow-x-auto border-b px-2 text-xs">
+          <div className="border-y">
+            <div className="flex min-h-10 items-center gap-1 overflow-x-auto border-b px-1 text-sm">
               <button className="shrink-0 rounded px-1.5 py-1 text-muted-foreground hover:bg-muted" onClick={() => void browse("")}>Files</button>
               {segments.map((segment, index) => {
                 const destination = segments.slice(0, index + 1).join("/");
                 return <span key={destination} className="flex items-center gap-1"><ChevronRight className="size-3" /><button className="max-w-32 truncate rounded px-1.5 py-1 text-muted-foreground hover:bg-muted" onClick={() => void browse(destination)}>{segment}</button></span>;
               })}
             </div>
-            <div className="max-h-64 min-h-32 overflow-y-auto p-1.5">
+            <div className="max-h-64 min-h-32 overflow-y-auto py-1.5">
               {loadingFolders ? <div className="flex h-28 items-center justify-center"><Loader2 className="size-4 animate-spin" /></div> : folders.length ? folders.map((folder) => {
                 const unavailable = folder.path === file.path || folder.path.startsWith(`${file.path}/`);
-                return <button key={folder.path} disabled={unavailable} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-muted disabled:opacity-40" onClick={() => void browse(folder.path)}><Folder className="size-4 text-blue-500" /><span className="min-w-0 flex-1 truncate">{folder.name}</span><ChevronRight className="size-3.5" /></button>;
+                return <button key={folder.path} disabled={unavailable} className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-40" onClick={() => void browse(folder.path)}><Folder className="size-4 text-primary" /><span className="min-w-0 flex-1 truncate">{folder.name}</span><ChevronRight className="size-3.5 text-muted-foreground" /></button>;
               }) : <div className="flex h-28 items-center justify-center text-xs text-muted-foreground">No subfolders</div>}
             </div>
           </div>

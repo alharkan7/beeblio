@@ -297,10 +297,10 @@ export function ReferenceSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       {/* Matches the agent rail width (w-[380px] in project-layout-ui) so the sheet aligns with the chat panel. */}
-      <SheetContent className="w-full gap-0 sm:max-w-[380px]">
-        <SheetHeader className="gap-1 border-b px-4 py-3 pr-10">
+      <SheetContent className="w-full gap-0 bg-card sm:max-w-[380px]">
+        <SheetHeader className="gap-1.5 border-b px-5 pb-4 pt-5 pr-12">
           <div className="flex items-center justify-between gap-2">
-            <SheetTitle className="min-w-0 flex-1 text-sm leading-5">{headerTitle}</SheetTitle>
+            <SheetTitle className="app-panel-title min-w-0 flex-1">{headerTitle}</SheetTitle>
             {showPdfImport ? (
               <Button
                 type="button"
@@ -322,7 +322,7 @@ export function ReferenceSheet({
               as={SheetDescription}
               text={headerAuthors}
               resetKey={shown}
-              className="text-xs leading-4"
+              className="text-sm leading-5"
             />
           ) : (
             <SheetDescription className="sr-only">Reference details</SheetDescription>
@@ -342,11 +342,11 @@ export function ReferenceSheet({
             }}
           />
         ) : null}
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           {editing ? (
             <div className="space-y-4">
               {projectId && doiLookup && !onlineSource ? (
-                <div className="rounded-lg border bg-muted/30 p-2.5">
+                <div className="app-tint rounded-2xl p-3">
                   <Label htmlFor="reference-doi-lookup" className="text-xs">DOI Lookup</Label>
                   <div className="mt-1 flex gap-2">
                     <Input
@@ -459,7 +459,7 @@ export function ReferenceSheet({
             <ReferencePreview reference={shown} duplicateKey={duplicateKey} onNavigateAway={() => onOpenChange(false)} />
           ) : null}
         </div>
-        <SheetFooter className="flex-row items-center gap-2 border-t px-4 py-3">
+        <SheetFooter className="flex-row items-center gap-2 border-t px-5 py-3">
           {editing ? (
             <>
               <Button type="button" size="sm" variant="ghost" className="mr-auto" disabled={saving} onClick={() => (onCancelEdit ? onCancelEdit() : onOpenChange(false))}>Cancel</Button>
@@ -718,7 +718,7 @@ function ChipListField({
 
   return (
     <div
-      className="mt-1 flex min-h-9 flex-wrap items-center gap-1 rounded-xl border border-input bg-card/75 px-2 py-1 text-xs shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_1px_2px_rgb(18_35_48/0.035)] transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/15 dark:bg-input/30"
+      className="mt-1 flex min-h-9 flex-wrap items-center gap-1 rounded-xl border border-input bg-card/75 px-2 py-1 text-xs transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/15 dark:bg-input/30"
       onClick={(event) => {
         if (event.target instanceof Element && event.target.closest("button")) return;
         inputRef.current?.focus();
@@ -831,7 +831,7 @@ function ShowMoreText({
         <button
           type="button"
           className={cn(
-            "flex items-center gap-0.5 text-[10px] font-medium leading-4 text-muted-foreground transition-colors hover:text-foreground",
+            "flex items-center gap-0.5 text-[11px] font-medium leading-4 text-muted-foreground transition-colors hover:text-foreground",
             expanded ? "mt-1" : "absolute right-0 bottom-0 bg-background pl-1",
           )}
           aria-expanded={expanded}
@@ -932,19 +932,19 @@ function ReferencePreview({
       ) : null}
       {reference.abstract ? (
         <section>
-          <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Abstract</h4>
+          <h4 className="mb-1 text-xs font-medium text-muted-foreground">Abstract</h4>
           <p className="whitespace-pre-wrap text-xs leading-5 text-foreground/90">{reference.abstract}</p>
         </section>
       ) : null}
       {reference.keywords ? (
         <section>
-          <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Keywords</h4>
+          <h4 className="mb-1 text-xs font-medium text-muted-foreground">Keywords</h4>
           <p className="text-xs leading-5">{reference.keywords}</p>
         </section>
       ) : null}
       {reference.note ? (
         <section>
-          <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Note</h4>
+          <h4 className="mb-1 text-xs font-medium text-muted-foreground">Note</h4>
           <p className="whitespace-pre-wrap text-xs leading-5">{reference.note}</p>
         </section>
       ) : null}

@@ -523,16 +523,14 @@ export function LiteratureSearch({
     <div className="flex min-h-0 flex-1 flex-col">
       <form
         className={cn("flex shrink-0 gap-1", showEmptySearch
-          ? "min-h-0 flex-1 flex-col items-center justify-center gap-5 px-4 py-8"
-          : "h-10 items-center border-b px-2")}
+          ? "min-h-0 flex-1 flex-col items-center justify-center gap-5 px-5 py-8"
+          : "h-11 items-center px-3")}
         onSubmit={runSearch}
       >
         {showEmptySearch ? (
           <div className="text-center">
-            <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-xl border bg-card text-primary">
-              <BookOpenText className="size-5" />
-            </div>
-            <h2 className="text-base font-semibold">Search Literature</h2>
+            <BookOpenText aria-hidden="true" className="mx-auto mb-3 size-6 text-primary" />
+            <h2 className="app-panel-title">Search Literature</h2>
           </div>
         ) : null}
         <div className={cn("flex min-w-0 gap-2", showEmptySearch
@@ -544,12 +542,12 @@ export function LiteratureSearch({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Topic, title, DOI, or author"
             aria-label="Search scholarly literature"
-            className={cn("min-w-0 rounded-lg selection:bg-primary/20 selection:text-foreground dark:selection:bg-primary/35 dark:selection:text-foreground", showEmptySearch
-              ? "h-11 w-full shrink-0 px-3 text-sm md:text-sm"
-              : "h-7 flex-1 text-xs md:text-xs")}
+            className={cn("min-w-0 rounded-full selection:bg-primary/20 selection:text-foreground dark:selection:bg-primary/35 dark:selection:text-foreground", showEmptySearch
+              ? "h-11 w-full shrink-0 px-4 text-sm md:text-sm"
+              : "h-8 flex-1 text-[13px] md:text-[13px]")}
             disabled={searching}
           />
-          <Button type="submit" size={showEmptySearch ? "default" : "icon-sm"} className={cn("shrink-0", showEmptySearch ? "h-11 w-full rounded-lg" : "h-7 w-7")} aria-label="Search Literature" disabled={searching || query.trim().length < 2}>
+          <Button type="submit" size={showEmptySearch ? "default" : "icon-sm"} className={cn("shrink-0", showEmptySearch ? "h-11 w-full" : "")} aria-label="Search Literature" disabled={searching || query.trim().length < 2}>
             {searching ? <Loader2 className="animate-spin" /> : <Search className={showEmptySearch ? "size-5" : "size-3.5"} />}
             {showEmptySearch ? "Search Literature" : null}
           </Button>
@@ -575,7 +573,7 @@ export function LiteratureSearch({
           type="button"
           role="checkbox"
           aria-checked={openAccessOnly}
-          className="flex items-center gap-2 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+          className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
           onClick={() => setOpenAccessOnly((current) => !current)}
           disabled={searching}
         >
@@ -591,9 +589,9 @@ export function LiteratureSearch({
 
       {!showEmptySearch ? <div className="min-h-0 flex-1 overflow-y-auto">
         {searching ? (
-          <div className="space-y-2 p-3" aria-label="Searching literature">
+          <div className="divide-y px-4" aria-label="Searching literature">
             {[0, 1, 2, 3].map((index) => (
-              <div key={index} className="animate-pulse rounded-xl border bg-card p-3">
+              <div key={index} className="animate-pulse py-4">
                 <div className="h-3 w-5/6 rounded bg-muted" />
                 <div className="mt-2 h-2.5 w-3/5 rounded bg-muted" />
                 <div className="mt-3 h-7 w-full rounded bg-muted" />
@@ -608,16 +606,16 @@ export function LiteratureSearch({
             </div>
           </div>
         ) : results ? (
-          <div className="p-3">
+          <div className="px-4 pb-4">
             {searchError ? (
-              <div className="mb-2 rounded-xl border border-destructive/25 bg-destructive/5 p-2.5 text-[10px] text-destructive">
+              <div className="mb-2 rounded-xl border border-destructive/25 bg-destructive/5 p-2.5 text-[11px] text-destructive">
                 <div className="flex items-start gap-2">
                   <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
                   <span>{searchError} Showing the previous search.</span>
                 </div>
               </div>
             ) : null}
-            {/* <div className="mb-2 flex items-center justify-between text-[10px] text-muted-foreground">
+            {/* <div className="mb-2 flex items-center justify-between text-[11px] text-muted-foreground">
               <span>{results.items.length} Results</span>
               <span>{successfulProviders}/{results.providers.length} Sources</span>
             </div> */}
@@ -636,7 +634,7 @@ export function LiteratureSearch({
               </SelectContent>
             </Select>
             {failures.length > 0 ? (
-              <details className="mb-2 rounded-lg border border-amber-500/25 bg-amber-500/5 px-2.5 py-2 text-[10px] text-muted-foreground">
+              <details className="mb-2 rounded-lg border border-amber-500/25 bg-amber-500/5 px-2.5 py-2 text-[11px] text-muted-foreground">
                 <summary className="cursor-pointer font-medium text-amber-700 dark:text-amber-400">
                   {failures.length} {failures.length === 1 ? "source is" : "sources are"} unavailable
                 </summary>
@@ -650,7 +648,7 @@ export function LiteratureSearch({
                 </ul>
               </details>
             ) : null}
-            <div className="space-y-2">
+            <div className="divide-y">
               {visibleItems.map((item) => (
                 <LiteratureResultCard
                   key={item.id}
@@ -675,7 +673,7 @@ export function LiteratureSearch({
               <div className="flex h-40 flex-col items-center justify-center px-4 text-center text-muted-foreground">
                 <BookOpenText className="mb-2 size-6 opacity-50" />
                 <p className="text-xs font-medium text-foreground">No matching literature</p>
-                <p className="mt-1 text-[11px]">Try broader terms or another source.</p>
+                <p className="mt-1 text-xs">Try broader terms or another source.</p>
               </div>
             ) : null}
             {results.hasMore ? (
@@ -691,13 +689,13 @@ export function LiteratureSearch({
                 {loadingMore ? "Loading…" : "Show More Results"}
               </Button>
             ) : results.items.length > 0 ? (
-              <p className="mt-3 text-center text-[10px] text-muted-foreground">All available results loaded</p>
+              <p className="mt-3 text-center text-[11px] text-muted-foreground">All available results loaded</p>
             ) : null}
           </div>
         ) : null}
       </div> : null}
 
-      {/* <div className="shrink-0 border-t px-3 py-2 text-[9px] leading-4 text-muted-foreground">
+      {/* <div className="shrink-0 border-t px-3 py-2 text-[11px] leading-4 text-muted-foreground">
         Metadata from OpenAlex, Crossref, and{" "}
         <a
           href="https://www.ncbi.nlm.nih.gov/home/about/policies/"
@@ -763,37 +761,37 @@ function LiteratureResultCard({
     .filter(Boolean)
     .join(" · ");
   return (
-    <article className="rounded-xl border bg-card p-3 shadow-sm transition-colors hover:border-primary/25">
+    <article className="py-4">
       <button
         type="button"
         className="block w-full rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={onOpenDetails}
       >
-        <h3 className="line-clamp-3 text-xs font-semibold leading-[1.45] hover:text-primary">
+        <h3 className="line-clamp-3 text-sm font-medium leading-[1.4] hover:text-primary">
           {item.title}
         </h3>
-        {details ? <p className="mt-1.5 line-clamp-2 text-[10px] leading-4 text-muted-foreground">{details}</p> : null}
-        <div className="mt-2 flex flex-wrap gap-1">
+        {details ? <p className="mt-1.5 line-clamp-2 text-xs leading-[1.45] text-muted-foreground">{details}</p> : null}
+        <div className="mt-2 flex flex-wrap items-center gap-1">
           {item.sources.map((source) => (
-            <Badge key={source} variant="secondary" className="h-4 px-1.5 text-[8px] font-medium">
+            <Badge key={source} variant="secondary" className="h-5 px-2 text-xs font-medium">
               {sourceLabels[source]}
             </Badge>
           ))}
           {item.pdfUrl ? (
-            <Badge variant="outline" className="h-4 border-emerald-500/30 px-1.5 text-[8px] font-medium text-emerald-700 dark:text-emerald-400">
+            <Badge variant="outline" className="h-5 border-emerald-500/30 px-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
               PDF
             </Badge>
           ) : item.isOpenAccess ? (
-            <Badge variant="outline" className="h-4 border-emerald-500/30 px-1.5 text-[8px] font-medium text-emerald-700 dark:text-emerald-400">
+            <Badge variant="outline" className="h-5 border-emerald-500/30 px-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
               Open Access
             </Badge>
           ) : null}
           {item.citationCount !== undefined ? (
-            <span className="ml-auto text-[9px] text-muted-foreground">{item.citationCount.toLocaleString()} Cited</span>
+            <span className="ml-auto text-xs text-muted-foreground">{item.citationCount.toLocaleString()} Cited</span>
           ) : null}
         </div>
       </button>
-      <div className="mt-2 flex gap-1.5">
+      <div className="mt-3 flex gap-1.5">
         <Button
           type="button"
           size="sm"

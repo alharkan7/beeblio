@@ -125,7 +125,7 @@ export function AgentMessage({
           <span>{turnDuration
             ? `${parts.some(({ part }) => part.type === "dynamic-tool") ? "Worked" : "Thought"} for ${formatActivityDuration(turnDuration)}`
             : parts.some(({ part }) => part.type === "dynamic-tool") ? "Work details" : "Thought details"}</span>
-          <span className="text-muted-foreground/70">· {parts.length} {parts.length === 1 ? "step" : "steps"}</span>
+          <span>· {parts.length} {parts.length === 1 ? "step" : "steps"}</span>
         </CollapsibleTrigger>
         <CollapsibleContent className="ml-1 border-l border-border/70 pl-4 pt-2">
           {content}
@@ -251,7 +251,7 @@ function knowledgeToolOutput(output: unknown): { citations: unknown[] } | null {
 
 function KnowledgeCitations({ citations }: { readonly citations: readonly KnowledgeCitation[] }) {
   return (
-    <Collapsible className="mt-2 rounded-md border border-border/70 bg-muted/25">
+    <Collapsible className="mt-2 rounded-2xl border">
       <CollapsibleTrigger className="group flex w-full items-center gap-2 px-3 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground">
         <BookOpen aria-hidden="true" className="size-3.5" />
         <span>{citations.length} Knowledge {citations.length === 1 ? "Source" : "Sources"}</span>
@@ -294,7 +294,7 @@ function isCompactionCheckpointMessage(message: EveMessage): boolean {
 function CompactionCheckpointDivider() {
   return (
     <div
-      className="flex items-center gap-3 py-2 text-[11px] text-muted-foreground"
+      className="flex items-center gap-3 py-2 text-xs text-muted-foreground"
       role="separator"
     >
       <span aria-hidden="true" className="h-px flex-1 bg-border" />
@@ -587,10 +587,10 @@ function WritingPreview({ content }: { readonly content: string }) {
   const excerpt = content.length > 1200 ? `…${content.slice(-1200)}` : content;
   return (
     <div className="ml-6 max-w-full rounded-md border border-border/70 bg-muted/30 px-3 py-2">
-      <div className="mb-1 text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+      <div className="mb-1 text-[11px] font-medium text-muted-foreground">
         Live draft · {content.length.toLocaleString()} characters
       </div>
-      <pre className="max-h-32 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-4 text-foreground/80">
+      <pre className="max-h-32 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-4 text-foreground/80">
         {excerpt}
       </pre>
     </div>
@@ -687,7 +687,7 @@ function MessageContext({ context, text }: { context: ChatContext; text: string 
   return (
     <div className="mb-2 flex max-w-full flex-wrap gap-1.5">
       {detachedSkills.map((skill) => (
-        <span key={skill} title={skill} className="flex max-w-full items-center gap-1 rounded-md border bg-background/70 px-2 py-1 text-[10px] text-muted-foreground">
+        <span key={skill} title={skill} className="flex max-w-full items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
           <Wrench className="size-3 shrink-0 text-primary" />
           <span className="font-medium text-foreground">Skill</span>
           <span className="max-w-52 truncate font-mono">/{skill}</span>
@@ -696,7 +696,7 @@ function MessageContext({ context, text }: { context: ChatContext; text: string 
       {detachedFiles.map((file) => (
         <WorkspaceMentionChip
           key={`${file.kind}:${file.path}`}
-          className="flex max-w-full items-center gap-1 rounded-md border bg-background/70 px-2 py-1 text-[10px] text-muted-foreground transition-colors hover:border-primary/35 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="flex max-w-full items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/35 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           filePath={file.path}
           isDir={file.isDir}
         >
@@ -713,7 +713,7 @@ function MessageContext({ context, text }: { context: ChatContext; text: string 
           title={selection.kind === "insertion"
             ? [selection.before, selection.after].filter(Boolean).join(" … ")
             : selection.text}
-          className="flex max-w-full items-center gap-1 rounded-md border bg-background/70 px-2 py-1 text-[10px] text-muted-foreground"
+          className="flex max-w-full items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground"
         >
           <span className="font-medium text-foreground">{selection.kind === "insertion" ? "Insert at" : "Selection"}</span>
           <span className="max-w-48 truncate font-mono">{selection.filePath}</span>

@@ -236,7 +236,7 @@ export function MentionSearchMenu({
     >
       {citationOnly ? (
         <div className="border-b p-2">
-          <div className="flex items-center gap-2 rounded-md border bg-background px-2">
+          <div className="flex items-center gap-2 rounded-full border bg-background px-3">
             <Search className="size-3.5 shrink-0 text-muted-foreground" />
             <input
               autoFocus
@@ -252,7 +252,7 @@ export function MentionSearchMenu({
       ) : null}
             {literature.enabled ? (
         <>
-          <p className="flex items-start gap-1.5 border-b px-3 py-2 text-[11px] font-medium text-muted-foreground">
+          <p className="flex items-start gap-1.5 border-b px-3 py-2 text-xs font-medium text-muted-foreground">
             <BookOpenText className="mt-px size-3.5 shrink-0" />
             <span className="min-w-0">
               {literatureResultsShown ? `Literature Matching “${literature.query}”` : "Search Literature"}
@@ -277,7 +277,7 @@ export function MentionSearchMenu({
                     <span className="block break-words text-xs font-medium">
                       {literature.searching ? "Searching Literature…" : `Search literature for “${literature.query}”`}
                     </span>
-                    {/* <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">OpenAlex, Crossref, and PubMed</span> */}
+                    {/* <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">OpenAlex, Crossref, and PubMed</span> */}
                   </span>
                 </span>
               </button>
@@ -303,7 +303,7 @@ export function MentionSearchMenu({
                     {citing ? <Loader2 className="mr-1 inline size-3 animate-spin align-[-1px]" /> : null}
                     {item.title}
                   </span>
-                  <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
+                  <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
                     {citing ? "Saving to your library…" : details || "Web result"}
                   </span>
                 </button>
@@ -326,13 +326,13 @@ export function MentionSearchMenu({
                   <ArrowUpRight className="size-3.5" />
                   More Results
                 </span>
-                <span className="text-[10px] text-muted-foreground">Literature Panel</span>
+                <span className="text-[11px] text-muted-foreground">Literature Panel</span>
               </button>
             ) : null}
           </div>
         </>
       ) : null}
-      <p className="flex items-start gap-1.5 border-t px-3 py-2 text-[11px] font-medium text-muted-foreground">
+      <p className="flex items-start gap-1.5 border-t px-3 py-2 text-xs font-medium text-muted-foreground">
         <BookOpen className="mt-px size-3.5 shrink-0" />
         <span className="min-w-0">{headerQuery ? `${noCitationMatches ? "No Library Matching" : "Library Matching"} “${headerQuery}”` : "Search Library"}</span>
       </p>
@@ -351,14 +351,14 @@ export function MentionSearchMenu({
             onMouseDown={(event) => { event.preventDefault(); onSelectCitation(reference); }}
           >
             <span className="block truncate text-xs font-medium">{reference.title || reference.id}</span>
-            <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">{[reference.year, reference.authors].filter(Boolean).join(" · ") || "No author or year"}</span>
+            <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{[reference.year, reference.authors].filter(Boolean).join(" · ") || "No author or year"}</span>
           </button>
           );
         })}
         {citationsLoading ? <p className="px-3 py-2.5 text-center text-xs text-muted-foreground">Loading references…</p> : null}
         {citationsError ? <p className="px-3 py-2.5 text-center text-xs text-destructive">Could not read 1-References/references.bib.</p> : null}
       </div> : null}
-      {!citationOnly ? <p className="flex items-start gap-1.5 border-t px-3 py-2 text-[11px] font-medium text-muted-foreground">
+      {!citationOnly ? <p className="flex items-start gap-1.5 border-t px-3 py-2 text-xs font-medium text-muted-foreground">
         <FolderOpen className="mt-px size-3.5 shrink-0" />
         <span className="min-w-0">{headerQuery ? `${noFileMatches ? "No Files Matching" : "Files Matching"} “${headerQuery}”` : "Insert File"}</span>
       </p> : null}
@@ -386,7 +386,7 @@ export function MentionSearchMenu({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-medium">{file.name}</span>
-                <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">{folder || (diagram ? "Mermaid diagram" : "Image")}</span>
+                <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{folder || (diagram ? "Mermaid diagram" : "Image")}</span>
               </span>
             </button>
           );
@@ -625,8 +625,8 @@ export function EquationEditorDialog({
             className="min-h-28 resize-y font-mono text-sm leading-6"
             placeholder={draft.kind === "block" ? "\\int_{a}^{b} f(x) \\,dx" : "E = mc^2"}
           />
-          <div className="rounded-lg border bg-muted/35 p-3">
-            <div className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">Preview</div>
+          <div className="app-tint rounded-2xl p-4">
+            <div className="mb-2 text-xs font-medium text-muted-foreground">Preview</div>
             <div
               className={cn("min-h-16 overflow-x-auto rounded-md bg-background p-4", draft.kind === "block" ? "text-center" : "flex items-center")}
               aria-label="Equation preview"
@@ -843,7 +843,7 @@ export function ImagePickerDialog({
           </DialogDescription> */}
         </DialogHeader>
 
-        <div className="flex w-max rounded-md border bg-muted/40 p-0.5" role="tablist" aria-label="Image source">
+        <div className="flex w-max rounded-full bg-muted p-0.5" role="tablist" aria-label="Image source">
           <Button type="button" size="xs" variant={tab === "workspace" ? "secondary" : "ghost"} role="tab" aria-selected={tab === "workspace"} onClick={() => setTab("workspace")}>From Workspace</Button>
           <Button type="button" size="xs" variant={tab === "url" ? "secondary" : "ghost"} role="tab" aria-selected={tab === "url"} onClick={() => setTab("url")}>From URL</Button>
         </div>
@@ -954,7 +954,7 @@ export function ImagePickerDialog({
                                 ? <Workflow className="size-8 text-muted-foreground" aria-hidden />
                                 : <img src={fileUrl(projectId, visual.path)} alt="" loading="lazy" className="size-full object-cover" />}
                             </span>
-                            <span className="truncate text-[11px] text-muted-foreground">{visual.name}</span>
+                            <span className="truncate text-xs text-muted-foreground">{visual.name}</span>
                           </button>
                         );
                       })}
@@ -1176,7 +1176,7 @@ export function FigureToolbar({ editor }: { editor: Editor }) {
   return (
     <>
       <div
-        className="fixed z-40 flex -translate-x-full items-center gap-0.5 rounded-lg border bg-card/95 p-1 shadow-lg backdrop-blur"
+        className="fixed z-40 flex -translate-x-full items-center gap-0.5 rounded-full border bg-card/95 p-1 shadow-lg backdrop-blur"
         style={{ top: anchor.top, left: anchor.left }}
         role="toolbar"
         aria-label="Figure actions"
@@ -1269,7 +1269,7 @@ export function DocumentToolbar({
   return (
     <div className="beeblio-tiptap-toolbar flex shrink-0 overflow-x-auto overflow-y-hidden border-b bg-card" role="toolbar" aria-label="Document formatting">
       <div className="flex h-10 w-max shrink-0 items-center gap-1 px-2 whitespace-nowrap">
-        {showMarkdownMode ? <div className="mr-1 flex rounded-md border bg-muted/40 p-0.5">
+        {showMarkdownMode ? <div className="mr-1 flex rounded-full bg-muted p-0.5">
           <Button size="icon-xs" variant={mode === "visual" ? "secondary" : "ghost"} onClick={() => onModeChange?.("visual")} title="Visual editor" aria-label="Visual editor"><Pilcrow /></Button>
           <Button size="icon-xs" variant={mode === "source" ? "secondary" : "ghost"} onClick={() => onModeChange?.("source")} title="Markdown source" aria-label="Markdown source"><Braces /></Button>
         </div> : null}
@@ -1385,7 +1385,7 @@ export function DocumentToolbar({
 }
 
 function ToolbarButton({ label, active, className, children, ...props }: React.ComponentProps<typeof Button> & { label: string; active?: boolean }) {
-  return <Button type="button" size="icon-sm" variant={active ? "secondary" : "ghost"} className={cn("rounded-md", className)} title={label} aria-label={label} aria-pressed={active} {...props}>{children}</Button>;
+  return <Button type="button" size="icon-sm" variant={active ? "secondary" : "ghost"} className={className} title={label} aria-label={label} aria-pressed={active} {...props}>{children}</Button>;
 }
 
 function ToolbarDivider() {
@@ -1440,7 +1440,7 @@ export function TableBubbleMenu({ editor }: { editor: Editor }) {
       pluginKey="tableBubbleMenu"
       shouldShow={({ editor }: { editor: Editor }) => editor.isActive("table")}
     >
-      <div className="flex items-center gap-0.5 rounded-lg border bg-card p-1 shadow-lg backdrop-blur" role="toolbar" aria-label="Table actions">
+      <div className="flex items-center gap-0.5 rounded-full border bg-card p-1 shadow-lg backdrop-blur" role="toolbar" aria-label="Table actions">
         <Button size="icon-xs" variant="ghost" title="Add row above" onClick={() => editor.chain().focus().addRowBefore().run()}><ArrowUpToLine className="size-4" /></Button>
         <Button size="icon-xs" variant="ghost" title="Add row below" onClick={() => editor.chain().focus().addRowAfter().run()}><ArrowDownToLine className="size-4" /></Button>
         <Button size="icon-xs" variant="ghost" title="Delete row" className="text-destructive hover:text-destructive" onClick={() => editor.chain().focus().deleteRow().run()}><Rows3 className="size-4" /></Button>

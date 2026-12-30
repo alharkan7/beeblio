@@ -126,13 +126,13 @@ export function LatexEditor({ projectId, file, sourceUrl, onSaved }: WorkspaceEd
     }
   };
   const lines = text.draft.split(/\r?\n/).length;
-  const source = <div className="flex h-full min-h-0 flex-col"><div className="flex h-8 shrink-0 items-center justify-between border-b bg-muted/50 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><span>LaTeX source</span><span>{lines} lines</span></div><LatexSourceEditor value={text.draft} onChange={text.setDraft} /></div>;
+  const source = <div className="flex h-full min-h-0 flex-col"><div className="flex h-8 shrink-0 items-center justify-between border-b bg-muted/50 px-3 text-[11px] font-medium text-muted-foreground"><span>LaTeX source</span><span>{lines} lines</span></div><LatexSourceEditor value={text.draft} onChange={text.setDraft} /></div>;
   const preview = <div className="flex h-full min-h-0 flex-col">
-    <div className="flex h-8 shrink-0 items-center justify-between gap-3 border-b bg-muted/50 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+    <div className="flex h-8 shrink-0 items-center justify-between gap-3 border-b bg-muted/50 px-3 text-[11px] font-medium text-muted-foreground">
       <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />Live preview</span>
       {/* <span className="hidden normal-case tracking-normal sm:inline">Compile for the final PDF</span> */}
     </div>
-    <div className="min-h-0 flex-1 overflow-auto bg-neutral-200 p-5 dark:bg-neutral-900">
+    <div className="file-canvas min-h-0 flex-1 overflow-auto p-5">
       <LatexReadingPreview source={document?.source ?? text.draft} references={document?.references ?? []} fileIssues={document?.issues ?? []} projectId={projectId} filePath={file.path} shareId={publicView.shareId ?? undefined} />
     </div>
   </div>;

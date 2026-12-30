@@ -21,8 +21,8 @@ export function ConversationLoading() {
           <span>Loading Conversation…</span>
         </div>
       </div>
-      <div className="h-[105px] shrink-0 border-t bg-background p-3">
-        <div className="h-full animate-pulse rounded-xl border bg-muted/40" />
+      <div className="h-[105px] shrink-0 bg-background p-3">
+        <div className="h-full animate-pulse rounded-3xl border bg-card" />
       </div>
     </div>
   );
