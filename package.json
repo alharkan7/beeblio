@@ -1,6 +1,6 @@
 {
   "name": "beeblio",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A local AI research workspace",
   "private": true,
   "license": "Apache-2.0",
