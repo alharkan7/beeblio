@@ -4,8 +4,8 @@ How a new version of the desktop app gets from a tag to people's computers.
 
 ## Flow
 
-1. **Version.** Set `version` in `desktop/package.json`, for example `0.2.0`, and merge it into `main`.
-2. **Tag.** Push a tag matching it: `git tag v0.2.0 && git push origin v0.2.0`. The [Desktop release](../.github/workflows/desktop-release.yml) workflow checks that the tag and the version agree.
+1. **Version.** Set `version` in `desktop/package.json`, for example `1.2.0`, and merge it into `main`.
+2. **Tag.** Push a tag matching it: `git tag v1.2.0 && git push origin v1.2.0`. The [Desktop release](../.github/workflows/desktop-release.yml) workflow checks that the tag and the version agree.
 3. **Build.** The workflow builds on a macOS and a Windows runner, then creates a **draft** GitHub Release with:
    - the installers: `Beeblio-<version>-mac-arm64.dmg` and `Beeblio-<version>-win-x64.exe`;
    - the update files: `latest-mac.yml` and `latest.yml`, which name the newest version and its checksums; `Beeblio-<version>-mac-arm64.zip`, which macOS installs updates from; and the `*.blockmap` files, which let Windows download only the parts that changed.
@@ -20,8 +20,8 @@ The [Releases page](https://github.com/alharkan7/beeblio/releases) is the perman
 
 | Tag | Release | Who gets it |
 |---|---|---|
-| `v0.2.0` | Release | Everyone, at their next check |
-| `v0.2.0-beta.1` | Prerelease | Nobody automatically. Testers download it from the release page |
+| `v1.2.0` | Release | Everyone, at their next check |
+| `v1.2.0-beta.1` | Prerelease | Nobody automatically. Testers download it from the release page |
 
 The installed app ignores drafts and prereleases. Version numbers must only go up: an update is offered only when the published version is newer than the running one.
 
@@ -52,7 +52,7 @@ The app reads releases without signing in, so **updates only work from a public 
 ## When a release is bad
 
 - **Before anyone updated:** delete the release, or turn it back into a draft, and its tag. Apps keep offering the previous version.
-- **After people updated:** publish a fixed, higher version, such as `0.2.1`. Apps never move to a lower version by themselves.
+- **After people updated:** publish a fixed, higher version, such as `1.2.1`. Apps never move to a lower version by themselves.
 
 ## Testing an update
 

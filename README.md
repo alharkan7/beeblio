@@ -4,7 +4,7 @@ Beeblio is a full-stack AI research workspace. It collaborates with you and work
 
 This is intended for a single trusted user on one computer.
 
-**Download the desktop app:** [Get Beeblio for macOS (Apple Silicon) or Windows](https://github.com/alharkan7/beeblio/releases). Open the release marked **Latest** and choose the `.dmg` or `.exe` under **Assets**. Installers appear there after a release is published.
+**Download the desktop app:** [Get Beeblio for macOS (Apple Silicon) or Windows](https://github.com/alharkan7/beeblio/releases). Open the release marked **Latest** and choose the `.dmg` or `.exe` under **Assets**. Installers appear there after a release is published. Source on `main` is version 1.2.0; the published Latest installer can be older until a newer release is published.
 
 ![Annotated Beeblio workspace showing the research artifact browser, document editor, and AI assistant](./public/image.png)
 
@@ -12,9 +12,9 @@ This is intended for a single trusted user on one computer.
 
 Beeblio brings writing, an AI research assistant, and your project files into one workspace:
 
-- **Write with your sources beside you.** The [document editor](./app/%5BprojectId%5D/_components/editors/tiptap-document-editor.tsx) supports rich Markdown editing, tables, math, images, inline citations, and a generated bibliography. Search for literature or insert a citation from the editor, and use document review and sentence suggestions while you write. Export finished work as DOCX, citation-aware DOCX, LaTeX, or portable Markdown.
-- **Work with an agent in the same project.** The [chat](./app/_components/agent-chat.tsx) can use the open file, `@`-mentioned files, uploaded files, and selected passages as context. The [Eve agent](./agent/) can search literature and the web, inspect and edit project files, update bibliographies and literature matrices, and run local Bash or Python workflows. Conversations are saved per project so you can return to earlier work.
-- **Keep the research organized.** The [workspace rail](./app/%5BprojectId%5D/_components/project-layout-ui.tsx) combines a searchable [file explorer](./app/%5BprojectId%5D/_components/file-explorer.tsx) with [literature search and library](./app/%5BprojectId%5D/_components/literature-panel.tsx). Browse references, data, analysis, reports, and figures in the [artifact views](./app/%5BprojectId%5D/_components/research-artifact-browser.tsx); upload files, create folders and research artifacts, and open them alongside the chat.
+- **Write with your sources beside you.** The [document editor](./app/%5BprojectId%5D/_components/editors/tiptap-document-editor.tsx) supports rich Markdown editing, tables, math, images, inline citations, and a generated bibliography. Search for literature or insert a citation from the editor, and use document review and sentence suggestions while you write. Export finished work as DOCX, DOCX with Zotero or Mendeley citation fields, LaTeX, or portable Markdown. The Zotero export writes citation fields into the document; it is not live two-way sync with Zotero.
+- **Work with an agent in the same project.** The [chat](./app/_components/agent-chat.tsx) can use the open file, `@`-mentioned files, uploaded files, and selected passages as context. The [Eve agent](./agent/) can search literature and the web, inspect and edit project files, update bibliographies and literature matrices, and run local Bash or Python workflows. Local analysis reads SPSS `.sav`, Stata `.dta`, and SAS `.sas7bdat` files with Python on your computer; native SPSS, Stata, SAS, and R are not required. Conversations are saved per project so you can return to earlier work.
+- **Keep the research organized.** The [workspace rail](./app/%5BprojectId%5D/_components/project-layout-ui.tsx) combines a searchable [file explorer](./app/%5BprojectId%5D/_components/file-explorer.tsx) with [literature search and library](./app/%5BprojectId%5D/_components/literature-panel.tsx). Browse references, data, analysis, reports, and figures in the [artifact views](./app/%5BprojectId%5D/_components/research-artifact-browser.tsx); upload files, create folders and research artifacts, and open them alongside the chat. Knowledge can index project files for later questions.
 
 The project [session page](./app/%5BprojectId%5D/%5B%5B...sessionId%5D%5D/page.tsx) connects the workspace to a new or saved conversation. Your project remains an ordinary folder on disk, so files you create or edit in Beeblio are available to your other tools.
 
@@ -48,7 +48,7 @@ pnpm dev
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The root URL redirects to `/workspace`. `pnpm dev` creates `.beeblio/` if needed, applies SQLite migrations, and starts both the Next.js UI and the Eve agent. They listen on `127.0.0.1:3000` and `127.0.0.1:2000` respectively. `pnpm install` installs Beeblio’s JavaScript dependencies; it does not install a TeX distribution. See [LaTeX compilation](#latex-compilation) if you want to compile `.tex` files.
 
-Choose **Link Project Folder** to select a folder. You can also paste its absolute path. Beeblio stores the resolved path in SQLite and works with the files in place. On linking, it adds any missing canonical files & folders: `1-References/`, `2-Data/`, `3-Analysis/`, and `4-Reports/` folders, plus `1-References/references.bib` and `3-Analysis/literature-matrix.matrix`. Existing files are preserved. Agent file tools display the folder as `/workspace`; agent shell commands run on your computer with that folder as the working directory. `$BEEBLIO_PROJECT_DIR` contains its absolute path.
+Choose **Link Project Folder** to select a folder. You can also paste its absolute path. Beeblio stores the resolved path in SQLite and works with the files in place. On linking, it adds any missing canonical files & folders: `1-References/`, `2-Data/`, `3-Analysis/`, and `4-Reports/` folders, plus `1-References/references.bib`, `3-Analysis/literature-matrix.matrix`, and `research-draft.md`. Existing files are preserved. Agent file tools display the folder as `/workspace`; agent shell commands run on your computer with that folder as the working directory. `$BEEBLIO_PROJECT_DIR` contains its absolute path.
 
 ## Desktop app
 
@@ -56,7 +56,7 @@ Beeblio also runs as a desktop app for Apple Silicon Macs (macOS 12 or later) an
 
 ### Install
 
-Use the [public Releases page](https://github.com/alharkan7/beeblio/releases) to download `Beeblio-<version>-mac-arm64.dmg` for a Mac with Apple Silicon or `Beeblio-<version>-win-x64.exe` for Windows. Intel Macs are not supported. On first launch, a short welcome connects a model (your OpenRouter API key and a main model) and creates your first project, which then opens with a tour of the workspace. **Show tour** in the account menu, or **Help → Show Tour**, runs it again.
+Use the [public Releases page](https://github.com/alharkan7/beeblio/releases) to download `Beeblio-<version>-mac-arm64.dmg` for a Mac with Apple Silicon or `Beeblio-<version>-win-x64.exe` for Windows. Intel Macs are not supported. On first launch, a short welcome connects a model (your OpenRouter API key and a main model) and creates your first project, which then opens with a tour of the workspace. **Show Tour** in the account menu, or **Help → Show Tour**, runs it again.
 
 Beeblio checks for new versions by itself, and on **Check for Updates…** (the **Beeblio** menu on macOS, **Help** on Windows). On Windows it downloads and installs them; on macOS it says when one is available and links to it, until the app is signed.
 
@@ -110,7 +110,7 @@ pnpm --dir desktop dist
 
 The installer is written to `desktop/release/`. Run `pnpm install` again in a new shell afterwards to return to the usual layout. On Linux, `pnpm --dir desktop dist` builds an unpacked app in `desktop/release/linux-unpacked` for testing; it is not released.
 
-**Releases:** update both package versions and the changelog, then push a matching tag, such as `v1.1.0` for version `1.1.0`. Follow the [release checklist](docs/releasing.md). The [Desktop release](.github/workflows/desktop-release.yml) workflow builds both installers and attaches them to a draft GitHub Release, which you review and publish. Publishing makes the installers available through the README's download link and offers the version to installed apps; tags such as `v1.1.0-beta.1` become prereleases, which apps never offer. Pushes, pull requests, and manual runs only produce temporary workflow artifacts. [docs/desktop-updates.md](docs/desktop-updates.md) explains the update pipeline.
+**Releases:** update both package versions and the changelog, then push a matching tag, such as `v1.2.0` for version `1.2.0`. Follow the [release checklist](docs/releasing.md). The [Desktop release](.github/workflows/desktop-release.yml) workflow builds both installers and attaches them to a draft GitHub Release, which you review and publish. Publishing makes the installers available through the README's download link and offers the version to installed apps; tags such as `v1.2.0-beta.1` become prereleases, which apps never offer. Pushes, pull requests, and manual runs only produce temporary workflow artifacts. [docs/desktop-updates.md](docs/desktop-updates.md) explains the update pipeline.
 
 **Signing:** the workflow signs builds once these repository secrets exist, and works without them:
 
@@ -119,19 +119,22 @@ The installer is written to `desktop/release/`. Run `pnpm install` again in a ne
 
 ## Configuration
 
-Everything is configured in the app under **Settings** (account menu, or **Settings…** in the desktop app's menu); until the required settings exist, the menu shows **Finish setup**. The main agent needs an OpenRouter API key, a main model, and that model's context window. Beeblio checks the key with OpenRouter, looks the model up there, and fills in its context window. The same dialog has optional lite, review, and vision models, which give titles and sentence suggestions, document review, and image analysis each their own model. Changes apply right away, without a restart.
+Everything is configured in the app under **Settings** (account menu, or **Settings…** in the desktop app's menu); until the required settings exist, the menu shows **Finish setup**. The main agent needs an OpenRouter API key, a main model, and that model's context window. Beeblio checks the key with OpenRouter, looks the model up there, and fills in its context window. The same dialog has optional lite, review, and vision models, which give titles, equations, and sentence suggestions, document review, and image analysis each their own model. Changes apply right away, without a restart.
 
 In a checkout you can also set any of these as environment variables in `.env.local`; copy [`.env.example`](./.env.example). A value saved in Settings takes precedence, and removing it there falls back to `.env.local`. The settings are:
 
 | Setting | Used for |
 | --- | --- |
-| `OPENROUTER_MODEL_ID_LITE` | Lightweight tasks such as conversation titles and sentence suggestions |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL_ID`, `OPENROUTER_MODEL_CONTEXT_WINDOW_TOKENS` | Required OpenRouter key, main model, and that model's context window |
+| `OPENROUTER_MODEL_ID_LITE` | Lightweight tasks such as conversation titles, equations, and sentence suggestions |
 | `OPENROUTER_REQUEST_TIMEOUT_MS` | Limit for one agent model request, in milliseconds; defaults to 180 seconds. Agent turns have no fixed time limit. |
 | `OPENROUTER_MODEL_ID_REVIEW` | Document review; falls back to the main model |
 | `OPENROUTER_VISION_MODEL_ID` | Image analysis; falls back to the main model if it supports vision |
 | `GOOGLE_API_KEY`, `GOOGLE_TRANSCRIPTION_MODEL_ID` | Google key and selected transcription model for audio transcription |
 | `GOOGLE_KNOWLEDGE_EMBEDDING_MODEL_ID`, `GOOGLE_KNOWLEDGE_QUERY_MODEL_ID` | Selected Google models for creating and querying Knowledge stores |
 | `MONID_API_KEY`, `BRAVE_SEARCH_API_KEY`, `KEENABLE_API_KEY` | Optional research and web tools |
+| `KEENABLE_SEND_OBJECTIVE` | Checkout-only opt-in (`on`, `1`, `true`, or `yes`) that lets Keenable search send a short public objective; off by default. Not shown in Settings. |
+| `OPENALEX_API_KEY`, `OPENALEX_EMAIL`, `NCBI_API_KEY` | Optional OpenAlex and PubMed literature-search credentials |
 | `CROSSREF_MAILTO` | Contact address for scholarly metadata requests |
 | `PUBLIC_TUNNEL_ORIGIN` | Public HTTPS origin of a tunnel to the local UI, used for Office Online previews and share links |
 
@@ -157,9 +160,9 @@ The LaTeX editor's live reading preview works without TeX. To use **Compile** or
 - **Windows:** Install [MiKTeX](https://miktex.org/download) or [TeX Live](https://www.tug.org/texlive/).
 - **Linux:** Install [TeX Live](https://www.tug.org/texlive/quickinstall.html) or your distribution's TeX Live packages, including `latexmk` if available.
 
-Check that `latexmk -v` or `pdflatex --version` works in a terminal, then restart Beeblio so it picks up the updated `PATH`. Beeblio prefers `latexmk`; it falls back to `pdflatex` and runs `bibtex` and `makeglossaries` when available. A minimal distribution may need additional packages for a particular document. Compilation runs on your computer and writes the PDF to `4-Reports/Compiled/` in the linked project folder. The source ZIP and `.tex` downloads do not require TeX.
+Check that `latexmk -v` or `pdflatex --version` works in a terminal, then restart Beeblio so it picks up the updated `PATH`. Beeblio prefers `latexmk`; it falls back to `pdflatex` and runs `bibtex` and `makeglossaries` when available. Compilation uses those engines with shell-escape disabled. XeLaTeX and LuaLaTeX are not used, and there is no live Overleaf sync. A minimal distribution may need additional packages for a particular document. Compilation runs on your computer and writes the PDF to `4-Reports/Compiled/` in the linked project folder. The source ZIP and `.tex` downloads do not require TeX.
 
-The Markdown editor can export DOCX, DOCX with Mendeley or Zotero citations, LaTeX, and portable Markdown. Office files in the workspace open in Microsoft's read-only Office Online viewer. Because Microsoft fetches the file itself, local previews require a public HTTPS tunnel to `127.0.0.1:3000` and its base URL in `PUBLIC_TUNNEL_ORIGIN`; restart `pnpm dev` after changing it. The Share button also uses this origin for links that others can open. Keep the tunnel running while using either feature. The tunnel exposes the app, and Office previews send the viewed file to Microsoft's service.
+The Markdown editor can export DOCX, DOCX with Mendeley or Zotero citation fields, LaTeX, and portable Markdown. The Zotero and Mendeley exports write citation fields into the document; they are not live two-way sync with those apps. Office files in the workspace open in Microsoft's read-only Office Online viewer. Because Microsoft fetches the file itself, local previews require a public HTTPS tunnel to `127.0.0.1:3000` and its base URL in `PUBLIC_TUNNEL_ORIGIN`; restart `pnpm dev` after changing it. The Share button also uses this origin for links that others can open. Keep the tunnel running while using either feature. The tunnel exposes the app, and Office previews send the viewed file to Microsoft's service.
 
 To make a PDF from a Markdown document, export DOCX and convert it with your local document software or ask the agent to do it. LibreOffice is optional for that local conversion; it is not used by the current Office file viewer.
 
@@ -170,6 +173,7 @@ The Share button creates a public link for a file. When `PUBLIC_TUNNEL_ORIGIN` i
 ```bash
 pnpm typecheck
 pnpm lint
+pnpm test
 pnpm build
 pnpm build:eve
 pnpm db:migrate
