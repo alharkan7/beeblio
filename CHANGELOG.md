@@ -4,6 +4,10 @@ This file records published Beeblio desktop releases. The source code on `main` 
 
 ## [Unreleased]
 
+### Security
+
+- Updated `minimatch` and `tar` for dependency security alerts. [PR #24](https://github.com/alharkan7/beeblio/pull/24)
+
 ## [1.2.0] - 2026-12-30
 
 ### Added
